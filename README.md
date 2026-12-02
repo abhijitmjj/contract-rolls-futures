@@ -84,3 +84,11 @@ python contract_audit.py --study . --out results          # Paired target contra
 python roll_figures.py --study . --out ../paper           # Regenerate Figures 1--3
 cd ../paper && pdflatex main && pdflatex main             # Recompile paper/main.pdf
 ```
+
+---
+
+## License
+
+- **Code (`study/`, `tests/`, `reproduce.sh`):** Released under the [MIT License](LICENSE).
+- **Manuscript and figures (`paper/`):** Copyright © 2026 Abhijit Gupta. All rights reserved. Preprint distributed under the arXiv.org perpetual, non-exclusive license; journal versions subject to publisher terms.
+- **Third-party raw data (`study/data/`):** Frozen snapshots from the public [`pysystemtrade`](https://github.com/pst-group/pysystemtrade) multiple-price archive (commit `bbf5cf823e16be1cca27493a94099eb8cf33f6e7`), subject to upstream terms.

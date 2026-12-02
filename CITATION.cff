@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Contract Rolls Change the Persistence Benchmark for Commodity Futures Forecasts"
+message: "If you use this code, data, or manuscript, please cite it as below."
+type: software
+authors:
+  - family-names: Gupta
+    given-names: Abhijit
+    orcid: "https://orcid.org/0000-0002-6292-3789"
+    email: abhijit.gupta_in@outlook.com
+repository-code: "https://github.com/abhijitmjj/contract-rolls-futures"
+license: MIT
+date-released: "2026-11-22"
+keywords:
+  - commodity futures
+  - contract rolls
+  - forecasting benchmarks
+  - persistence benchmark
+  - term structure
