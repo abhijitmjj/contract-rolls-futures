@@ -29,7 +29,7 @@ A forecast of a published commodity futures quote may be scored against a differ
 \section{Whose price is being forecast?}
 On 26 February 2021, the canola quote in a public futures archive referred to May delivery. At the next close it referred to July. Both contracts rose over the interval, yet the recorded quote fell. A forecaster penalized for missing this decline could be right about the direction of both contracts. How much of a curve model's measured advantage over repeating the last quote can this switch explain?
 
-The discontinuity introduced by joining successive delivery contracts is well documented. Ma, Mercer and Walker compare rollover constructions and their effects on the resulting series \cite{ma}. Maples and Brorsen examine the consequences for time-series models of cash and futures prices, including models fitted to first differences \cite{maples}. We use contract identifiers to evaluate the same forecasting procedure on two outcomes and to measure how much error reduction survives a simple spread-aware benchmark. This comparison is relevant both to researchers who build futures forecasting benchmarks and to data users who need to predict the next published quotation.
+The discontinuity introduced by joining successive delivery contracts is well documented. Ma, Mercer and Walker compare rollover constructions and their effects on the resulting series \cite{ma}. Maples and Brorsen examine the consequences for time-series models of cash and futures prices, including models fitted to first differences \cite{maples}. In empirical commodity finance, futures return decomposition cleanly separates spot price movements from term-structure roll yields and basis premia \cite{gorton,szymanowska,bakshi}, whereas out-of-sample price-forecasting studies emphasize how difficult it is to beat a no-change persistence benchmark once target definitions and real-time information sets are held fixed \cite{baumeister,alquist}. Yet modern statistical and machine-learning forecasting benchmarks frequently score models on vendor-spliced continuous front-month quotes (such as Yahoo Finance \texttt{=F} histories or generic first-contract feeds) without tracking contract identifiers, risking the exact evaluation pitfalls cataloged by Hewamalage, Ackermann and Bergmeir \cite{hewamalage}. We use contract identifiers to evaluate the same forecasting procedure on two outcomes and to measure how much error reduction survives a simple spread-aware benchmark. This comparison is relevant both to researchers who build futures forecasting benchmarks and to data users who need to predict the next published quotation.
 
 \section{Two outcomes from one forecast origin}
 Let $P_{t,c}$ denote the recorded mark for delivery contract $c$ at observed session $t$. Let $C_t$ be the contract designated as the priced contract on that date by the archive and $q$ the forecast horizon in sessions of that market. The two realized price changes are
@@ -87,7 +87,7 @@ We use zero when a distinct marked forward quote is unavailable. The coefficient
 \smallhead{The fitted correction.} The full regression starts from $b$. For each auxiliary quote it computes the priced-minus-auxiliary price divided by the signed delivery gap in months (auxiliary minus priced), multiplied by $12q/252$. Windows require at least one slope. If a slope is missing, the model substitutes the other. For the active-quote target it adds $J$ to the predictor set. Each signal is divided by $s_{t,q}$ and clipped at $\pm8$ before splitting into positive and negative parts. For each target and horizon a zero-intercept ridge model fits $(Y-b)/s_{t,q}$, weighting markets equally. The final change forecast adds the fitted residual in native units to $b$. Validation chooses a ridge penalty from $\{0.01,0.1,1\}$ and residual weight from $\{0,0.25,0.5,1\}$ by mean log RMSE ratio across markets. The fixed-contract model consequently receives slope information and the active-quote model receives both slopes and roll information. The price-only autoregression also uses contract identifiers to reconstruct its lagged one-session changes.
 
 \section{What changes when the target changes?}
-Each of 153 market--year--horizon cells contributes equally to the accuracy comparison. Let $E_{m,k}$ be the RMSE of method $m$ in cell $k$, calculated on the same observations as comparator $b$. We report $100[1-\exp\{153^{-1}\sum_k\log(E_{m,k}/E_{b,k})\}]$. A positive number means lower RMSE for $m$. This average gives each market equal weight regardless of native units or volatility. The 95\% intervals are pointwise percentile intervals from 4,999 paired circular block resamples \cite{politis} of the calendar of observed dates within each test year. All markets and horizons share each year's sampled dates. The main block length is 22 dates and the sensitivity check uses 44. Inference conditions on the included markets, years and fitted forecasts.
+Each of 153 market--year--horizon cells contributes equally to the accuracy comparison. Let $E_{m,k}$ be the RMSE of method $m$ in cell $k$, calculated on the same observations as comparator $b$. We report $100[1-\exp\{153^{-1}\sum_k\log(E_{m,k}/E_{b,k})\}]$. A positive number means lower RMSE for $m$. This average gives each market equal weight regardless of native units or volatility. The 95\% intervals are pointwise percentile intervals from 4,999 paired circular block resamples \cite{politis} of the calendar of observed dates within each test year, preserving serial and cross-market dependence in multi-step forecast loss comparisons \cite{diebold,clark}. All markets and horizons share each year's sampled dates. The main block length is 22 dates and the sensitivity check uses 44. Inference conditions on the included markets, years and fitted forecasts.
 
 \begin{figure}[ht]
 \centering\includegraphics[width=\linewidth]{target_results.pdf}
@@ -106,7 +106,7 @@ The active-quote gain over $b$ increases with the share of switches. At 1, 5 and
 \caption{Post hoc comparisons on the 35,579 active-quote windows. Panel A compares each listed model with the validation-selected price-only forecast $b$. Panel B compares the full model with each listed method. Horizontal lines are pointwise 95\% intervals. Rules and coefficients used only the training and validation periods.}\label{fig:controls}
 \end{figure}
 
-The unit-loading forecast $J$ reduces RMSE by 1.89\% (1.16 to 2.63\%) against $b$. Adding $J$ to $b$ gives a 1.82\% gain (1.22 to 2.40\%). In direct comparisons, the full regression has \emph{higher} RMSE than $b+J$ by 0.23\% (0.08 to 0.38\%), and higher RMSE than $J$ alone by 0.31\% (interval $-0.07$ to $+0.69$\%). The first comparison shows that a unit coefficient on the roll term was sufficient to outperform the fitted model in these test years. The second interval includes a tie.
+The unit-loading forecast $J$ reduces RMSE by 1.89\% (1.16 to 2.63\%) against $b$, winning in 15 of 17 markets (Appendix Table~\ref{tab:markets}). Adding $J$ to $b$ gives a 1.82\% gain (1.22 to 2.40\%). In direct comparisons, the full regression has \emph{higher} RMSE than $b+J$ by 0.23\% (0.08 to 0.38\%), and higher RMSE than $J$ alone by 0.31\% (interval $-0.07$ to $+0.69$\%). The first comparison shows that a unit coefficient on the roll term was sufficient to outperform the fitted model in these test years. The second interval includes a tie. As Table~\ref{tab:markets} documents, the largest active-quote gains concentrate in seasonal livestock and energy markets with pronounced calendar spreads---such as lean hogs ($+8.86\%$ active vs.\ $-0.87\%$ fixed; $J$ alone $+10.14\%$), live cattle ($+5.30\%$ vs.\ $-0.09\%$), feeder cattle ($+2.87\%$ vs.\ $-0.04\%$), gasoline ($+2.36\%$ vs.\ $+0.17\%$), and natural gas ($+1.20\%$ vs.\ $-0.27\%$)---yet the positive active-quote effect spans 15 of the 17 markets rather than one or two outliers.
 
 A correction fitted only to $J$ gains 1.67\% over $b$, whereas one fitted only to the two slopes gains 0.70\%. As a cross-check, setting the two $J$ coefficients of the full fit to zero while holding its slope coefficients fixed produces a gain of $-0.11$\%. This intervention and the slope-only refit answer different questions because the latter allows the correlated slope coefficients to change.
 
@@ -121,11 +121,55 @@ For benchmark design, specifying which contract supplies the end price is as imp
 
 \smallhead{Data and computation.} The companion materials include the 24 public raw extracts, their source URLs and Git blob identifiers, the coverage screen, dated paired forecasts and code to regenerate the estimates, intervals and figures. The two analysis plans distinguish the initial retrospective comparison from the later roll-control checks. The source snapshot is identified in reference~\cite{pst}.
 
-\begin{thebibliography}{9}\small\raggedright
-\bibitem{ma} C. K. Ma, J. M. Mercer and M. A. Walker (1992). Rolling over futures contracts: A note. \emph{Journal of Futures Markets} 12, 203--217. \href{https://doi.org/10.1002/fut.3990120208}{doi:10.1002/fut.3990120208}.
-\bibitem{maples} J. G. Maples and B. W. Brorsen (2022). Handling the discontinuity in futures prices when time series modeling of commodity cash and futures prices. \emph{Canadian Journal of Agricultural Economics} 70, 139--152. \href{https://doi.org/10.1111/cjag.12306}{doi:10.1111/cjag.12306}.
+\begin{thebibliography}{19}\small\raggedright
+\bibitem{ma} C. K. Ma, J. M. Mercer and M. A. Walker (1992). Rolling over futures contracts: A note. \emph{Journal of Futures Markets} 12(2), 203--217. \href{https://doi.org/10.1002/fut.3990120208}{doi:10.1002/fut.3990120208}.
+\bibitem{maples} J. G. Maples and B. W. Brorsen (2022). Handling the discontinuity in futures prices when time series modeling of commodity cash and futures prices. \emph{Canadian Journal of Agricultural Economics} 70(2), 139--152. \href{https://doi.org/10.1111/cjag.12306}{doi:10.1111/cjag.12306}.
+\bibitem{gorton} G. Gorton and K. G. Rouwenhorst (2006). Facts and fantasies about commodity futures. \emph{Financial Analysts Journal} 62(2), 47--68. \href{https://doi.org/10.2469/faj.v62.n2.4083}{doi:10.2469/faj.v62.n2.4083}.
+\bibitem{szymanowska} M. Szymanowska, F. De Roon, T. Nijman and R. Van Den Goorbergh (2014). An anatomy of commodity futures risk premia. \emph{The Journal of Finance} 69(1), 453--482. \href{https://doi.org/10.1111/jofi.12096}{doi:10.1111/jofi.12096}.
+\bibitem{bakshi} G. Bakshi, X. Gao and A. G. Rossi (2019). Understanding the sources of risk underlying the cross section of commodity returns. \emph{Management Science} 65(2), 619--641. \href{https://doi.org/10.1287/mnsc.2017.2840}{doi:10.1287/mnsc.2017.2840}.
+\bibitem{baumeister} C. Baumeister and L. Kilian (2012). Real-time forecasts of the real price of oil. \emph{Journal of Business \& Economic Statistics} 30(2), 326--336. \href{https://doi.org/10.1080/07350015.2011.648859}{doi:10.1080/07350015.2011.648859}.
+\bibitem{alquist} R. Alquist, L. Kilian and R. J. Vigfusson (2013). Forecasting the price of oil. In G. Elliott and A. Timmermann (eds.), \emph{Handbook of Economic Forecasting}, Vol.~2A, 427--507, Elsevier. \href{https://doi.org/10.1016/B978-0-444-53683-9.00008-6}{doi:10.1016/B978-0-444-53683-9.00008-6}.
+\bibitem{hewamalage} H. Hewamalage, K. Ackermann and C. Bergmeir (2023). Forecast evaluation for data scientists: Common pitfalls and best practices. \emph{Data Mining and Knowledge Discovery} 37(2), 788--832. \href{https://doi.org/10.1007/s10618-022-00894-5}{doi:10.1007/s10618-022-00894-5}.
+\bibitem{diebold} F. X. Diebold and R. S. Mariano (1995). Comparing predictive accuracy. \emph{Journal of Business \& Economic Statistics} 13(3), 253--263. \href{https://doi.org/10.1080/07350015.1995.10524599}{doi:10.1080/07350015.1995.10524599}.
+\bibitem{clark} T. E. Clark and K. D. West (2007). Approximately normal tests for equal predictive accuracy in nested models. \emph{Journal of Econometrics} 138(1), 291--311. \href{https://doi.org/10.1016/j.jeconom.2006.05.023}{doi:10.1016/j.jeconom.2006.05.023}.
+\bibitem{politis} D. N. Politis and J. P. Romano (1992). A circular block-resampling procedure for stationary data. In R. LePage and L. Billard (eds.), \emph{Exploring the Limits of Bootstrap}, 263--270, Wiley.
 \bibitem{pst} R. Carver and contributors. \emph{pysystemtrade}, \href{https://github.com/pst-group/pysystemtrade/tree/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv}{multiple-price CSV archive}, commit \texttt{bbf5cf823e16be1cca27493a94099eb8cf33f6e7}.
 \bibitem{ice} Intercontinental Exchange. \href{https://www.ice.com/agriculture/canola}{\emph{Canola futures: Contract and quotation units}}.
-\bibitem{politis} D. N. Politis and J. P. Romano (1992). A circular block-resampling procedure for stationary data. In R. LePage and L. Billard (eds.), \emph{Exploring the Limits of Bootstrap}, 263--270.
 \end{thebibliography}
+
+\clearpage
+\appendix
+\section{Per-market breakdown}
+\label{app:markets}
+Table~\ref{tab:markets} reports window counts, switch shares, and equal-weight geometric RMSE gains across the nine test cells (three test years $\times$ three horizons) for each of the 17 retained markets. Every gain is measured relative to the validation-selected price-only benchmark $b$. Comparing the active-quote (all windows) and active-quote (shared support) columns isolates the coverage contribution of switch windows whose original delivery contract left all three archived roles before the horizon (most visible in lean hogs, where 140 of 1,977 windows lack a fixed-contract endpoint mark).
+
+\begin{table}[ht]
+\centering
+\caption{Per-market coverage and equal-cell geometric RMSE gains (\%) relative to the validation-selected price-only benchmark $b$ (2021--2023; nine year--horizon cells per market). \emph{Active (all)} scores the full curve regression on all active-quote windows; \emph{Active (shared)} and \emph{Fixed contract} score identical windows where the origin contract is marked at the horizon; \emph{Roll rule $J$} scores the uncalibrated zero-parameter spread-times-switch-probability benchmark on all active-quote windows.}
+\label{tab:markets}
+\begingroup\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrrr}\toprule
+ & Active & Switch & Shared & Active & Active & Fixed & Roll rule \\
+Market & win. & (\%) & win. & (all) & (shared) & contract & $J$ \\\midrule
+Canola        & 2,118 & 16.7 & 2,118 & $+1.13$ & $+1.13$ & $+0.17$ & $+0.35$ \\
+Cocoa         & 2,043 & 18.5 & 1,988 & $-0.43$ & $-0.46$ & $+0.01$ & $-0.31$ \\
+Coffee        & 2,175 & 19.3 & 2,175 & $+0.79$ & $+0.79$ & $-0.04$ & $+0.93$ \\
+Corn          & 1,988 &  4.2 & 1,904 & $+0.01$ & $-0.60$ & $+0.04$ & $+0.17$ \\
+Cotton        & 1,917 & 15.6 & 1,833 & $+0.56$ & $-0.10$ & $-0.06$ & $+1.08$ \\
+Feeder cattle & 2,175 & 24.8 & 2,092 & $+2.87$ & $+2.48$ & $-0.04$ & $+3.24$ \\
+Gasoline      & 2,187 & 39.0 & 2,047 & $+2.36$ & $+2.03$ & $+0.17$ & $+2.30$ \\
+Heating oil   & 2,187 & 38.8 & 2,054 & $+0.91$ & $+0.65$ & $-0.03$ & $+0.74$ \\
+Lean hogs     & 1,977 & 25.8 & 1,837 & $+8.86$ & $+2.61$ & $-0.87$ & $+10.14$ \\
+Live cattle   & 2,175 & 21.3 & 2,175 & $+5.30$ & $+5.30$ & $-0.09$ & $+6.62$ \\
+Milk          & 2,169 & 38.3 & 2,059 & $+0.88$ & $+0.67$ & $-0.29$ & $+0.40$ \\
+Natural gas   & 2,178 & 38.2 & 2,063 & $+1.20$ & $+1.06$ & $-0.27$ & $+2.64$ \\
+Soybean meal  & 2,127 & 26.9 & 2,064 & $+0.93$ & $+0.77$ & $-0.26$ & $+1.75$ \\
+Soybean oil   & 2,124 & 26.0 & 2,051 & $-0.13$ & $-0.20$ & $+0.24$ & $-0.29$ \\
+Soybeans      & 1,977 &  4.2 & 1,893 & $+1.00$ & $+0.06$ & $+0.11$ & $+1.08$ \\
+Sugar         & 2,085 & 14.6 & 2,054 & $+0.11$ & $+0.10$ & $+0.24$ & $+0.27$ \\
+Wheat         & 1,977 &  4.2 & 1,893 & $+0.18$ & $-0.17$ & $+0.01$ & $+0.36$ \\\midrule
+Equal-cell mean & 35,579 & 22.5 & 34,300 & $+1.59$ & $+0.96$ & $-0.05$ & $+1.89$ \\
+Positive markets & & & & 15 / 17 & 12 / 17 & 8 / 17 & 15 / 17 \\\bottomrule
+\end{tabular}\endgroup
+\end{table}
 \end{document}

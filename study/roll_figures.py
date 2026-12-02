@@ -67,7 +67,7 @@ def draw_canola(study, out):
             ["July minus May at origin", "July price change", "Active-quote change"],
             [BLUE, TEAL, GOLD]):
         b.barh(y, number, height=.22, color=color)
-        b.text(-32.5, y+.27, label, ha="left", va="center", fontsize=8.4)
+        b.text(-42.5, y+.27, label, ha="left", va="center", fontsize=8.4)
         b.text(number + (1 if number >= 0 else -1), y, f"{number:+.2f}", va="center",
                ha="left" if number >= 0 else "right", fontsize=8.4, color=color)
     b.set_xlim(-44, 26); b.set_ylim(-.44, 2.57); b.set_yticks([]); b.set_xticks([-30, -15, 0, 15])

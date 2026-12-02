@@ -2,7 +2,7 @@
 
 Public-data replication repository for **Abhijit Gupta**, *Contract Rolls Change the Persistence Benchmark for Commodity Futures Forecasts* (November 2026).
 
-The compiled manuscript is at **[`paper/main.pdf`](paper/main.pdf)** (6 pages; LaTeX source in [`paper/main.tex`](paper/main.tex)), and a ready-to-upload arXiv source archive is bundled at [`paper/arxiv_submission.tar.gz`](paper/arxiv_submission.tar.gz).
+The compiled manuscript is at **[`paper/main.pdf`](paper/main.pdf)** (8 pages; LaTeX source in [`paper/main.tex`](paper/main.tex)), and a ready-to-upload arXiv source archive is bundled at [`paper/arxiv_submission.tar.gz`](paper/arxiv_submission.tar.gz).
 
 ---
 
@@ -20,7 +20,7 @@ Using publicly archived, contract-identified daily futures quotes across 17 comm
 ```text
 .
 ├── paper/
-│   ├── main.tex                    # Standalone 6-page LaTeX manuscript
+│   ├── main.tex                    # Standalone 8-page LaTeX manuscript (with 17-market appendix)
 │   ├── main.pdf                    # Compiled PDF (0 warnings/errors)
 │   ├── canola_roll.pdf             # Figure 1: Canola 26 Feb--1 Mar 2021 roll case study
 │   ├── target_results.pdf          # Figure 2: Active-quote vs. fixed-contract gains
