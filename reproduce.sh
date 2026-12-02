@@ -28,7 +28,7 @@ echo "==> Rebuilding manuscript PDF and arXiv submission tarball"
   pdflatex -interaction=nonstopmode -halt-on-error main.tex >/dev/null
   pdflatex -interaction=nonstopmode -halt-on-error main.tex >/dev/null
   rm -f main.aux main.log main.out
-  tar -czf arxiv_submission.tar.gz main.tex canola_roll.pdf target_results.pdf roll_controls.pdf
+  COPYFILE_DISABLE=1 tar -czf arxiv_submission.tar.gz main.tex canola_roll.pdf target_results.pdf roll_controls.pdf
 )
 
 echo "Done: paper/main.pdf and paper/arxiv_submission.tar.gz rebuilt cleanly."
