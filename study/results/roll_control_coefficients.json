@@ -1,0 +1,74 @@
+[
+  {
+    "target": "active_quote",
+    "horizon": 1,
+    "weight": 1.0,
+    "penalty": 0.01,
+    "beta": [
+      0.4521440646345715,
+      0.4276271592022081
+    ],
+    "model": "jump_only"
+  },
+  {
+    "target": "active_quote",
+    "horizon": 1,
+    "weight": 1.0,
+    "penalty": 0.01,
+    "beta": [
+      -0.017715646561745027,
+      0.0022201344454727346,
+      -0.10724783754202842,
+      -0.13580143972265757
+    ],
+    "model": "slope_only"
+  },
+  {
+    "target": "active_quote",
+    "horizon": 5,
+    "weight": 1.0,
+    "penalty": 0.01,
+    "beta": [
+      0.7699996298206134,
+      0.7681781811567208
+    ],
+    "model": "jump_only"
+  },
+  {
+    "target": "active_quote",
+    "horizon": 5,
+    "weight": 1.0,
+    "penalty": 0.01,
+    "beta": [
+      -0.0210063454138274,
+      -0.054261367175662795,
+      -0.24518696730854267,
+      -0.3292298165490076
+    ],
+    "model": "slope_only"
+  },
+  {
+    "target": "active_quote",
+    "horizon": 22,
+    "weight": 1.0,
+    "penalty": 0.01,
+    "beta": [
+      0.7371382711428891,
+      0.7450562736428765
+    ],
+    "model": "jump_only"
+  },
+  {
+    "target": "active_quote",
+    "horizon": 22,
+    "weight": 1.0,
+    "penalty": 0.01,
+    "beta": [
+      -0.010205354460388503,
+      -0.11202901394400756,
+      -0.2421844400307603,
+      -0.41344591481045345
+    ],
+    "model": "slope_only"
+  }
+]

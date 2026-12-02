@@ -1,0 +1,131 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,geometry,booktabs,graphicx,xcolor,caption,hyperref}
+\geometry{left=1.03in,right=1.03in,top=.88in,bottom=.88in}
+\definecolor{ink}{HTML}{203C4B}
+\hypersetup{colorlinks=true,allcolors=ink,pdftitle={Contract Rolls Change the Persistence Benchmark for Commodity Futures Forecasts},pdfauthor={Abhijit Gupta},pdfsubject={A contract-identified comparison of persistence benchmarks for active futures quotes}}
+\urlstyle{same}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\raggedbottom
+\newcommand{\smallhead}[1]{\par\vspace{.55em}\noindent\textbf{#1}\quad}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Contract Rolls Change the Persistence Benchmark\\[.12em] for Commodity Futures Forecasts\par}
+\vspace{.8em}
+{\large Abhijit Gupta, PhD}\par
+\href{mailto:abhijit.gupta_in@outlook.com}{\nolinkurl{abhijit.gupta_in@outlook.com}}\quad
+\href{https://orcid.org/0000-0002-6292-3789}{ORCID 0000-0002-6292-3789}\par
+\vspace{.35em}22 November 2026
+\end{center}
+\begin{abstract}
+A forecast of a published commodity futures quote may be scored against a different delivery contract from the one priced at the forecast origin. We measure how much this choice matters using public contract-identified quotes for 17 markets in 2021--2023. A pooled regression uses prices across maturities and an estimate of the next roll's contribution. On 35,579 active-quote forecasts at horizons of 1, 5 and 22 observed sessions, it reduces geometric mean root-mean-square error (RMSE) by 1.59\% against a validation-selected price-only benchmark (95\% block interval 1.10 to 2.07\%). On the 34,300 windows where both targets can be marked, the gain is 0.96\% for the active quote and $-0.05$\% for the contract identified at the origin, a difference of 1.01 percentage points (paired interval 0.47 to 1.57). An exploratory benchmark that multiplies the observed forward spread by a training-period roll probability reduces active-quote RMSE by 1.89\% against the price-only benchmark. The result identifies a predictable component of this archive's choice of contract. A general forecasting advantage over simple benchmarks remains unproven.
+\end{abstract}
+\section{Whose price is being forecast?}
+On 26 February 2021, the canola quote in a public futures archive referred to May delivery. At the next close it referred to July. Both contracts rose over the interval, yet the recorded quote fell. A forecaster penalized for missing this decline could be right about the direction of both contracts. How much of a curve model's measured advantage over repeating the last quote can this switch explain?
+
+The discontinuity introduced by joining successive delivery contracts is well documented. Ma, Mercer and Walker compare rollover constructions and their effects on the resulting series \cite{ma}. Maples and Brorsen examine the consequences for time-series models of cash and futures prices, including models fitted to first differences \cite{maples}. We use contract identifiers to evaluate the same forecasting procedure on two outcomes and to measure how much error reduction survives a simple spread-aware benchmark. This comparison is relevant both to researchers who build futures forecasting benchmarks and to data users who need to predict the next published quotation.
+
+\section{Two outcomes from one forecast origin}
+Let $P_{t,c}$ denote the recorded mark for delivery contract $c$ at observed session $t$. Let $C_t$ be the contract designated as the priced contract on that date by the archive and $q$ the forecast horizon in sessions of that market. The two realized price changes are
+\begin{align}
+Y^{\mathrm{fixed}}_{t,q}&=P_{t+q,C_t}-P_{t,C_t}, &
+Y^{\mathrm{quote}}_{t,q}&=P_{t+q,C_{t+q}}-P_{t,C_t}.\label{eq:target}
+\end{align}
+They coincide whenever the two endpoint contract identities agree and the requisite marks are present. If the archive changes from $c$ to $c'$ and the latter is already quoted at $t$, then
+\begin{equation}
+Y^{\mathrm{quote}}_{t,q}=
+\underbrace{(P_{t,c'}-P_{t,c})}_{\text{spread visible at the origin}}+
+\underbrace{(P_{t+q,c'}-P_{t,c'})}_{\text{subsequent move of the incoming contract}}.\label{eq:identity}
+\end{equation}
+The identity uses the eventual contract's identity. A forecast issued at $t$ must obtain that identity from an available roll rule or put probabilities on the candidates. If a window spans more than one switch, the forward contract currently quoted may differ from the eventual replacement.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{canola_roll.pdf}
+\caption{Canola over the 26 February--1 March 2021 roll. Each solid line follows one contract. Rings mark the price recorded as active on the two dates. Both contracts rose. The origin spread of $-29.70$ and July's gain of $13.70$ sum to the $-16.00$ move in the active quote. Prices are in Canadian dollars per metric tonne \cite{ice}. Source: the public multiple-price archive \cite{pst}.}\label{fig:example}
+\end{figure}
+
+Figure~\ref{fig:example} uses the first one-session canola switch in the 2021 test data for which both outcomes can be marked. Persistence issued 725.20 for either target. It missed the ending May price of 744.10 by 18.90 and the ending active price of 709.20 by 16.00, in opposite directions. In this example the probability-weighted spread used by the active-quote forecast was only $-0.19$. The much larger $-29.70$ is the realized switch's origin spread from equation~\eqref{eq:identity}. The distinction matters when assessing a rule that could have been used at the time.
+
+\section{Public data and matched forecast windows}
+The source is the \emph{pysystemtrade} multiple-price archive \cite{pst}. Rows carry a priced contract (\texttt{PRICE}), a carry contract and a forward contract, along with their delivery identifiers and prices when available. The active quote in this paper is the recorded \texttt{PRICE}. This field specifies an archive convention. For example, on 28 October 2021 the corn series rolled directly from December 2021 to December 2022. An archive's active price can therefore differ from a nearest-delivery quotation. We use the unadjusted prices from the same timestamp and preserve their original units.
+
+For each market we take the last timestamp of each weekday with both a priced mark and its identifier. The $q$th later such observation is the outcome date. For the fixed-contract outcome we search the priced, carry and forward roles at that close, in that order, for the original identifier and an observed mark. An absent mark leaves the outcome missing. No stale price is carried into another session. Each forecast uses information available through its origin close.
+
+The 24 named candidates had to supply at least 500 eligible training windows and 80 in validation and in \emph{each} test year, for both targets and all three horizons. The 17 retained markets were canola, cocoa, coffee, corn, cotton, feeder cattle, gasoline, natural gas, heating oil, lean hogs, live cattle, milk, soybeans, soybean meal, soybean oil, sugar and wheat. Brent, oats, orange juice, palladium, platinum, rice and silver failed at least one coverage threshold. The screen used observation counts and was specified before the curve models' errors were calculated. Because it also requires future-period coverage, the admitted markets form a retrospective sample. Both endpoints of a training window fall during 2004--2019. Validation uses 2020, and each test window starts and ends within 2021, 2022 or 2023. No model is refitted after validation.
+
+\begin{table}[ht]
+\centering
+\caption{Coverage and contract changes by horizon. A switched window contains at least one change in the archive's priced identifier between its endpoints. Multiple overlapping windows may cover the same event.}\label{tab:coverage}
+\small\setlength{\tabcolsep}{7pt}
+\begin{tabular}{rrrrr}\toprule
+Horizon & Active-quote & Switched & Switch share & Fixed-contract\\
+(sessions) & windows & windows & (\%) & marks present\\\midrule
+1 & 12,280 & 332 & 2.7 & 12,262\\
+5 & 12,077 & 1,635 & 13.5 & 11,966\\
+22 & 11,222 & 6,047 & 53.9 & 10,072\\\midrule
+All & 35,579 & 8,014 & 22.5 & 34,300\\\bottomrule
+\end{tabular}
+\end{table}
+
+All 1,279 missing original-contract marks lie in switch windows. Outcomes agree on all 27,565 windows without a switch. The 34,300-window matched sample retains 6,735 switch windows. It lets us compare the targets without also dropping different dates. It cannot identify how the original contract moved after it disappeared from all three roles. Most such missing endpoints occur at 22 sessions (1,150 windows).
+
+\section{Forecasts and scoring}
+All rules predict a change from $P_{t,C_t}$. Persistence sets that change to zero. The price-only benchmark $b$ selects the smallest 2020 mean squared error for each market, target and horizon from three candidates. The first two are persistence and $q$ times the training mean one-session increment for that target. The third is a ridge regression on the preceding 1-, 5- and 22-session sums of same-contract daily changes. The autoregression standardizes the predictors by trailing volatility times the square root of their lookback, clips each at $\pm 8$, and fits the horizon-specific standardized target with penalty 0.1 and an unpenalized intercept. Trailing volatility is the root mean square of the most recent 60 daily same-contract changes, with at least 40 observed. The horizon-specific target scale is $s_{t,q}=\sqrt{q}$ times this volatility.
+
+\smallhead{The roll adjustment.} Let $F_t$ be the origin's recorded forward-contract price. For each market and horizon, we estimate the probability $\widehat\pi_{t,q}$ of at least one switch within the next $q$ sessions. Training windows are grouped by calendar days until the first day of the priced contract's delivery month, using bins of $\leq0$, 1--30, 31--60, 61--90, 91--180 and $>180$. If a bin has $r$ switches in $n$ observations and the market's unconditional training switch frequency at that horizon is $p$, the smoothed estimate is $(r+10p)/(n+10)$. The resulting change forecast is
+\begin{equation}
+J_{t,q}=\widehat\pi_{t,q}\, (F_t-P_{t,C_t}).\label{eq:jump}
+\end{equation}
+We use zero when a distinct marked forward quote is unavailable. The coefficient on the spread is fixed at one. The probability is estimated. Eventual switch status is used to label training outcomes and to group test errors retrospectively. Predictions in the test years use only training-period frequencies. Equation~\eqref{eq:jump} approximates the roll contribution when the forward contract is a plausible replacement. It leaves the subsequent price move in equation~\eqref{eq:identity} unmodeled. We score $J$ alone and $b+J$ separately.
+
+\smallhead{The fitted correction.} The full regression starts from $b$. For each auxiliary quote it computes the priced-minus-auxiliary price divided by the signed delivery gap in months (auxiliary minus priced), multiplied by $12q/252$. Windows require at least one slope. If a slope is missing, the model substitutes the other. For the active-quote target it adds $J$ to the predictor set. Each signal is divided by $s_{t,q}$ and clipped at $\pm8$ before splitting into positive and negative parts. For each target and horizon a zero-intercept ridge model fits $(Y-b)/s_{t,q}$, weighting markets equally. The final change forecast adds the fitted residual in native units to $b$. Validation chooses a ridge penalty from $\{0.01,0.1,1\}$ and residual weight from $\{0,0.25,0.5,1\}$ by mean log RMSE ratio across markets. The fixed-contract model consequently receives slope information and the active-quote model receives both slopes and roll information. The price-only autoregression also uses contract identifiers to reconstruct its lagged one-session changes.
+
+\section{What changes when the target changes?}
+Each of 153 market--year--horizon cells contributes equally to the accuracy comparison. Let $E_{m,k}$ be the RMSE of method $m$ in cell $k$, calculated on the same observations as comparator $b$. We report $100[1-\exp\{153^{-1}\sum_k\log(E_{m,k}/E_{b,k})\}]$. A positive number means lower RMSE for $m$. This average gives each market equal weight regardless of native units or volatility. The 95\% intervals are pointwise percentile intervals from 4,999 paired circular block resamples \cite{politis} of the calendar of observed dates within each test year. All markets and horizons share each year's sampled dates. The main block length is 22 dates and the sensitivity check uses 44. Inference conditions on the included markets, years and fitted forecasts.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{target_results.pdf}
+\caption{Full curve regression against each simple benchmark. The top two rows use identical market, origin, horizon and outcome dates. Points give equal-cell RMSE reductions and lines the paired 95\% intervals. Positive values favor the curve regression.}\label{fig:targets}
+\end{figure}
+
+For the fixed-contract target, the fitted model's gain is $-0.05$\% against $b$ (95\% interval $-0.16$ to $+0.06$\%) and $-0.15$\% against persistence ($-0.43$ to $+0.17$\%). The design required positive lower bounds against both references for a fixed-contract advantage. It met neither condition. Against $b$ the regression wins in 8 of 17 markets and one of three test years when the remaining cell dimensions are weighted equally.
+
+For the active quote, the model gains 1.59\% over $b$ (1.10 to 2.07\%), winning in 15 markets and all three years, and 1.45\% over persistence (0.91 to 1.95\%). The gain over $b$ on shared support falls to 0.96\% (0.45 to 1.49\%). It remains positive after removing every window for which the origin contract cannot be marked. With 44-date blocks, the all-window active-quote interval against $b$ is 1.12 to 2.11\%, and the fixed-contract interval is $-0.17$ to $+0.07$\%. An exploratory paired comparison subtracts the fixed-contract gain from the active-quote gain in each synchronous resample of the 34,300 shared windows. The difference is 1.01 percentage points against the target-specific price-only forecasts (95\% interval 0.47 to 1.57) and 0.98 against persistence (0.37 to 1.57). The 44-date intervals agree to rounding. Each target has its own fitted model, so these differences describe the evaluated forecast procedures and do not isolate the effect of changing the outcome alone.
+
+\section{How much can a roll rule explain?}
+The active-quote gain over $b$ increases with the share of switches. At 1, 5 and 22 sessions the gains are 0.20\%, 1.03\% and 3.50\%, respectively. Within realized switch windows, the equal-cell gain is 5.36\%. It is $-0.52$\% on windows without switches. Relative to each cell's \emph{total} price-only squared error, switched windows contribute a mean reduction of 3.20 percentage points and unchanged windows a mean increase of 0.34 points. These two additive terms are in squared-error units. The main 1.59\% estimate averages geometric RMSE ratios.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{roll_controls.pdf}
+\caption{Post hoc comparisons on the 35,579 active-quote windows. Panel A compares each listed model with the validation-selected price-only forecast $b$. Panel B compares the full model with each listed method. Horizontal lines are pointwise 95\% intervals. Rules and coefficients used only the training and validation periods.}\label{fig:controls}
+\end{figure}
+
+The unit-loading forecast $J$ reduces RMSE by 1.89\% (1.16 to 2.63\%) against $b$. Adding $J$ to $b$ gives a 1.82\% gain (1.22 to 2.40\%). In direct comparisons, the full regression has \emph{higher} RMSE than $b+J$ by 0.23\% (0.08 to 0.38\%), and higher RMSE than $J$ alone by 0.31\% (interval $-0.07$ to $+0.69$\%). The first comparison shows that a unit coefficient on the roll term was sufficient to outperform the fitted model in these test years. The second interval includes a tie.
+
+A correction fitted only to $J$ gains 1.67\% over $b$, whereas one fitted only to the two slopes gains 0.70\%. As a cross-check, setting the two $J$ coefficients of the full fit to zero while holding its slope coefficients fixed produces a gain of $-0.11$\%. This intervention and the slope-only refit answer different questions because the latter allows the correlated slope coefficients to change.
+
+\section{Interpretation and limits}
+A forecaster seeking the next published quote can use a visible spread and a historical switch frequency. This matters most at horizons that frequently cross rolls. A forecaster seeking the later price of a specific delivery contract faces a different target. On identical windows in these markets, that second task exhibits no resolved gain against either of its two primary benchmarks. The example in Figure~\ref{fig:example} shows how a data provider's choice of delivery month can change even the sign of the realized price change.
+
+Benchmark choice within the roll-aware family still matters. A five-way menu chose among persistence, $b$, $J$, $b+J$ and the fitted roll-only correction by 2020 loss for each market and horizon. It selected $b+J$ in 23 of 51 cases. The full model beat this selected menu by 0.22\% (0.04 to 0.46\%) overall, but only seven of 17 market aggregates favored it. The same full model lost to the two individually specified unit rules on the aggregate point estimates. The controls were devised after inspecting the initial curve results, and their intervals do not adjust for the menu of comparisons. Independent dates and a different provider's roll convention would provide a stronger test of their relative ordering.
+
+Only three quoted roles are archived here. Of the 8,014 switch windows, 788 span multiple changes. The forward identifier at the origin matches the eventual active contract in 7,171 (89.5\%). In 7,099 windows the matching contract also has an observed forward price. The spread can move before the switch, and the estimated frequencies use less information than a known roll calendar. The fixed-contract comparison also excludes contracts that leave the three roles before the horizon. The matching analysis quantifies this coverage effect on active quotes, but cannot recover the missing original-contract prices. Differences among providers, back-adjusted research series and constant-maturity constructions would require separate evaluation.
+
+For benchmark design, specifying which contract supplies the end price is as important as naming the forecast horizon. When the objective is the recorded active quote, a transparent spread adjustment gives a feasible reference. When the objective is the mark of a particular contract, its identifier should follow the forecast to evaluation. Neither target measures the cash flows from keeping or rolling a futures position. Such a calculation would require a position, execution and accounting convention.
+
+\smallhead{Data and computation.} The companion materials include the 24 public raw extracts, their source URLs and Git blob identifiers, the coverage screen, dated paired forecasts and code to regenerate the estimates, intervals and figures. The two analysis plans distinguish the initial retrospective comparison from the later roll-control checks. The source snapshot is identified in reference~\cite{pst}.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{ma} C. K. Ma, J. M. Mercer and M. A. Walker (1992). Rolling over futures contracts: A note. \emph{Journal of Futures Markets} 12, 203--217. \href{https://doi.org/10.1002/fut.3990120208}{doi:10.1002/fut.3990120208}.
+\bibitem{maples} J. G. Maples and B. W. Brorsen (2022). Handling the discontinuity in futures prices when time series modeling of commodity cash and futures prices. \emph{Canadian Journal of Agricultural Economics} 70, 139--152. \href{https://doi.org/10.1111/cjag.12306}{doi:10.1111/cjag.12306}.
+\bibitem{pst} R. Carver and contributors. \emph{pysystemtrade}, \href{https://github.com/pst-group/pysystemtrade/tree/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv}{multiple-price CSV archive}, commit \texttt{bbf5cf823e16be1cca27493a94099eb8cf33f6e7}.
+\bibitem{ice} Intercontinental Exchange. \href{https://www.ice.com/agriculture/canola}{\emph{Canola futures: Contract and quotation units}}.
+\bibitem{politis} D. N. Politis and J. P. Romano (1992). A circular block-resampling procedure for stationary data. In R. LePage and L. Billard (eds.), \emph{Exploring the Limits of Bootstrap}, 263--270.
+\end{thebibliography}
+\end{document}

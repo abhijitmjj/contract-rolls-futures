@@ -1,0 +1,77 @@
+{
+  "method": "Complete second fit and scoring from immutable raw inputs; checked exact file bytes, decompressing .gz. Includes the active-quote controls, matched-support scores and 51 training-only roll frequency checks.",
+  "files": [
+    {
+      "file": "aggregate.csv",
+      "sha256_uncompressed": "2996cdcd7bd52af356c9458a3b960a00d90a8e21af9e948d2760109871620bcd"
+    },
+    {
+      "file": "cell_mse.csv",
+      "sha256_uncompressed": "ca8b0d8400f306352a02cee26e2efc1ad48b6321a6465701d966330d21bc4934"
+    },
+    {
+      "file": "coefficients.json",
+      "sha256_uncompressed": "ca885f4100b062e1ef307b780f765efe179f06dfe833de71b7453c805d676208"
+    },
+    {
+      "file": "common_support_scores.csv",
+      "sha256_uncompressed": "ba9700f746f97c7a0296970f7c7beb6ee2b7f33b536ad24453c71516e137452e"
+    },
+    {
+      "file": "coverage.csv",
+      "sha256_uncompressed": "d997d652340cab662f8bf487f0b8f0ac3e2210adf9cdedf530fed474482df735"
+    },
+    {
+      "file": "dated.csv.gz",
+      "sha256_uncompressed": "a17b0bb70c6e2a992d3c09c53637f9f0cbd65a23a5af514543e7d522a0b47220"
+    },
+    {
+      "file": "dated_roll_controls.csv.gz",
+      "sha256_uncompressed": "7b4e25121fb7fc26c29a2a0b4b95d8088b7baf4e457947fae22f7e5092f038b0"
+    },
+    {
+      "file": "roll_attribution.csv",
+      "sha256_uncompressed": "190542db2d9f44db3fd242d469cf60e4c504e2dbc1a073314ac0de9f5a45a9d4"
+    },
+    {
+      "file": "roll_attribution.json",
+      "sha256_uncompressed": "5d76df01e431f58fa875bab80ce763c9a69a70af34d9a78693adeb4271eed094"
+    },
+    {
+      "file": "roll_control_coefficients.json",
+      "sha256_uncompressed": "bd31973af15431693a4f7b975f9d58b9eeee6993efb815dda6bb0df4a02b25c2"
+    },
+    {
+      "file": "roll_control_scopes.csv",
+      "sha256_uncompressed": "ecae3e89e1fe9a6a935c7369e48a24f8af9004dfabcb8708dc559664c8d141c0"
+    },
+    {
+      "file": "roll_control_scores.csv",
+      "sha256_uncompressed": "bf604a53905a5fafaa5e2a238d09ca9c13ebe0f95d81c5cbc643171dfd3cd57e"
+    },
+    {
+      "file": "roll_control_selection.csv",
+      "sha256_uncompressed": "33ded8c9236569c7e75b50315bb71cb6a9f2e0d950eaa5db797eb80d932d15b8"
+    },
+    {
+      "file": "roll_probability_audit.csv",
+      "sha256_uncompressed": "dcbbb121e3a6c8103dbf3c20ede26d5dc9c60f6712147082888cb77d60768fc3"
+    },
+    {
+      "file": "roll_scopes.csv",
+      "sha256_uncompressed": "f6562f4872ba93625d45b3d53fbdac3c0743ef84fa2bfc08fff2b87addf255a2"
+    },
+    {
+      "file": "simple_choice.csv",
+      "sha256_uncompressed": "43c733fc6ffd1daa8720e1fdd49ab11ee7dbcc91743eac37949febf332b1792f"
+    },
+    {
+      "file": "sources.csv",
+      "sha256_uncompressed": "50c49b1111f63b8b303f4e6aceb282b55f89ee0ee246554d7516bab9c246afd0"
+    },
+    {
+      "file": "validation_grid.csv",
+      "sha256_uncompressed": "a7f83f33dfec47dcef65d12b9a0de1f8bed670771d991a5289ec4a7f7ef673b4"
+    }
+  ]
+}

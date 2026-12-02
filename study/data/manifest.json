@@ -1,0 +1,223 @@
+{
+  "repository": "https://github.com/pst-group/pysystemtrade",
+  "commit": "bbf5cf823e16be1cca27493a94099eb8cf33f6e7",
+  "tree": "f2963bfee3453d8300c5c1b4f04590b52ae98fdb",
+  "instruments": [
+    {
+      "asset": "SILVER",
+      "description": "NYMEX Silver Index",
+      "currency": "USD",
+      "file": "raw/SILVER.csv.gz",
+      "git_blob_sha1": "c60a598e82859d7ceac5a98a1059d1d6f02c68a8",
+      "bytes": 4823157,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/SILVER.csv"
+    },
+    {
+      "asset": "GASOILINE",
+      "description": "RBOB Gasoline US",
+      "currency": "USD",
+      "file": "raw/GASOILINE.csv.gz",
+      "git_blob_sha1": "f62f5aee8eeb02ddedfa1a0ee703480263ecfcbf",
+      "bytes": 5345082,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/GASOILINE.csv"
+    },
+    {
+      "asset": "LIVECOW",
+      "description": "Live cattle",
+      "currency": "USD",
+      "file": "raw/LIVECOW.csv.gz",
+      "git_blob_sha1": "8e876422ad9b3c7ee2939fe215a4b00bd3c64dba",
+      "bytes": 2511852,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/LIVECOW.csv"
+    },
+    {
+      "asset": "BRENT-LAST",
+      "description": "Brent Crude Oil - Last Day",
+      "currency": "USD",
+      "file": "raw/BRENT-LAST.csv.gz",
+      "git_blob_sha1": "5c824fa8d8f01e399f93a1100dfb8d83f7fe31be",
+      "bytes": 387685,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/BRENT-LAST.csv"
+    },
+    {
+      "asset": "COCOA",
+      "description": "Cocoa NY",
+      "currency": "USD",
+      "file": "raw/COCOA.csv.gz",
+      "git_blob_sha1": "2e9d33bc4c0f05f152835eac95ca03af21a03bcc",
+      "bytes": 2657750,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/COCOA.csv"
+    },
+    {
+      "asset": "COFFEE",
+      "description": "Coffee",
+      "currency": "USD",
+      "file": "raw/COFFEE.csv.gz",
+      "git_blob_sha1": "dffbe660049bc55c7cc6558a1d9bfddb4ee87b20",
+      "bytes": 458053,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/COFFEE.csv"
+    },
+    {
+      "asset": "GAS_US",
+      "description": "Natural gas US",
+      "currency": "USD",
+      "file": "raw/GAS_US.csv.gz",
+      "git_blob_sha1": "a234931a4cc5348793481caef66dc95470b97a27",
+      "bytes": 3847511,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/GAS_US.csv"
+    },
+    {
+      "asset": "HEATOIL",
+      "description": "Heating oil",
+      "currency": "USD",
+      "file": "raw/HEATOIL.csv.gz",
+      "git_blob_sha1": "2cb26601bf70edac546fadd1e20d302cfc427094",
+      "bytes": 4099881,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/HEATOIL.csv"
+    },
+    {
+      "asset": "WHEAT",
+      "description": "Wheat",
+      "currency": "USD",
+      "file": "raw/WHEAT.csv.gz",
+      "git_blob_sha1": "b111df84abf4eee835aee840450745395b67d854",
+      "bytes": 2954036,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/WHEAT.csv"
+    },
+    {
+      "asset": "CORN",
+      "description": "Corn",
+      "currency": "USD",
+      "file": "raw/CORN.csv.gz",
+      "git_blob_sha1": "b8b3e4ef3d89a73bc1ed84f600c6d605d6f86de9",
+      "bytes": 2345568,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/CORN.csv"
+    },
+    {
+      "asset": "SOYBEAN",
+      "description": "Soybean",
+      "currency": "USD",
+      "file": "raw/SOYBEAN.csv.gz",
+      "git_blob_sha1": "776fb80eb2e83da740b718f68385ee27f9fd687a",
+      "bytes": 2236196,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/SOYBEAN.csv"
+    },
+    {
+      "asset": "SUGAR11",
+      "description": "Sugar #11",
+      "currency": "USD",
+      "file": "raw/SUGAR11.csv.gz",
+      "git_blob_sha1": "354c4670645660f1b42bead98e0efc3f0e0151c5",
+      "bytes": 2653048,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/SUGAR11.csv"
+    },
+    {
+      "asset": "CANOLA",
+      "description": "Rapeseed (Canola) in CAD",
+      "currency": "CAD",
+      "file": "raw/CANOLA.csv.gz",
+      "git_blob_sha1": "6461c4c085c3ef58ca8aed9ee5bbfa4047eaf3dd",
+      "bytes": 3406102,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/CANOLA.csv"
+    },
+    {
+      "asset": "COTTON2",
+      "description": "Cotton #2",
+      "currency": "USD",
+      "file": "raw/COTTON2.csv.gz",
+      "git_blob_sha1": "b42fd0c7c7f2a3baeba1591c4d03a83849274c8c",
+      "bytes": 3823878,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/COTTON2.csv"
+    },
+    {
+      "asset": "FEEDCOW",
+      "description": "Feeder cattle",
+      "currency": "USD",
+      "file": "raw/FEEDCOW.csv.gz",
+      "git_blob_sha1": "74408a90ad861202f3f17f892295c7e9c57c89f0",
+      "bytes": 2896728,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/FEEDCOW.csv"
+    },
+    {
+      "asset": "LEANHOG",
+      "description": "Lean hogs",
+      "currency": "USD",
+      "file": "raw/LEANHOG.csv.gz",
+      "git_blob_sha1": "8dcbf86f13c35107df49b8ca5afbbdec7e5ce79e",
+      "bytes": 1976900,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/LEANHOG.csv"
+    },
+    {
+      "asset": "MILK",
+      "description": "Milk class III",
+      "currency": "USD",
+      "file": "raw/MILK.csv.gz",
+      "git_blob_sha1": "85def540b27e722b9beab4d730893d8a28d7cc6f",
+      "bytes": 2898190,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/MILK.csv"
+    },
+    {
+      "asset": "OATIES",
+      "description": "Oat Futures",
+      "currency": "USD",
+      "file": "raw/OATIES.csv.gz",
+      "git_blob_sha1": "b0a0887e5d965c8633fa738cfdac43272eea1ec8",
+      "bytes": 2542128,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/OATIES.csv"
+    },
+    {
+      "asset": "OJ",
+      "description": "Orange Juice (FCOJ-A)",
+      "currency": "USD",
+      "file": "raw/OJ.csv.gz",
+      "git_blob_sha1": "788df7aff828f13749fa1178a705a14ea7b74c9e",
+      "bytes": 1835141,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/OJ.csv"
+    },
+    {
+      "asset": "PALLAD",
+      "description": "Palladium",
+      "currency": "USD",
+      "file": "raw/PALLAD.csv.gz",
+      "git_blob_sha1": "692a383c47742adc2f393595cf9f8d4fdfc27b15",
+      "bytes": 3524500,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/PALLAD.csv"
+    },
+    {
+      "asset": "PLAT",
+      "description": "Platinum",
+      "currency": "USD",
+      "file": "raw/PLAT.csv.gz",
+      "git_blob_sha1": "2f8882c113c925cd81595ff6349185bcaf58e309",
+      "bytes": 3813604,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/PLAT.csv"
+    },
+    {
+      "asset": "RICE",
+      "description": "Rough Rice",
+      "currency": "USD",
+      "file": "raw/RICE.csv.gz",
+      "git_blob_sha1": "aae59e206b6e0286674b4e31a68fb7c2619cc41b",
+      "bytes": 2729289,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/RICE.csv"
+    },
+    {
+      "asset": "SOYMEAL",
+      "description": "Soybean Meal",
+      "currency": "USD",
+      "file": "raw/SOYMEAL.csv.gz",
+      "git_blob_sha1": "d385450f681fd6ec7c54925d4c8bda0a8337dfaa",
+      "bytes": 4059543,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/SOYMEAL.csv"
+    },
+    {
+      "asset": "SOYOIL",
+      "description": "Soybean oil",
+      "currency": "USD",
+      "file": "raw/SOYOIL.csv.gz",
+      "git_blob_sha1": "78ab6e2785269189c6adf424c357be4261e046f6",
+      "bytes": 3854444,
+      "source": "https://raw.githubusercontent.com/pst-group/pysystemtrade/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv/SOYOIL.csv"
+    }
+  ]
+}

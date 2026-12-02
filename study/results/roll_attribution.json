@@ -1,0 +1,14 @@
+{
+  "curve": {
+    "curve_switch_reduction_pct": 3.1998739751656684,
+    "curve_unchanged_reduction_pct": -0.338579449695068,
+    "aggregate_geometric_rmse_gain_pct": 1.5869594314282631
+  },
+  "nojump": {
+    "nojump_switch_reduction_pct": -0.14133369847000063,
+    "nojump_unchanged_reduction_pct": -0.09427236358475309,
+    "aggregate_geometric_rmse_gain_pct": -0.11468409158027015
+  },
+  "switch_dates": 8014,
+  "total_dates": 35579
+}
