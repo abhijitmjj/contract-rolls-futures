@@ -1,0 +1,54 @@
+{
+  "admitted_markets": [
+    "CANOLA",
+    "COCOA",
+    "COFFEE",
+    "CORN",
+    "COTTON2",
+    "FEEDCOW",
+    "GASOILINE",
+    "GAS_US",
+    "HEATOIL",
+    "LEANHOG",
+    "LIVECOW",
+    "MILK",
+    "SOYBEAN",
+    "SOYMEAL",
+    "SOYOIL",
+    "SUGAR11",
+    "WHEAT"
+  ],
+  "n_markets": 17,
+  "conventions": [
+    "active_quote",
+    "fixed_contract",
+    "panama",
+    "ratio"
+  ],
+  "models": [
+    "persistence",
+    "ar_ridge",
+    "roll_rule",
+    "curve_ridge",
+    "rff_price",
+    "rff_curve",
+    "mlp_price",
+    "mlp_curve"
+  ],
+  "horizons": [
+    1,
+    5,
+    22
+  ],
+  "draws": 4999,
+  "identities": {
+    "max_nonswitch_diff_fixed": 0.0,
+    "max_nonswitch_diff_panama": 0.0,
+    "max_nonswitch_diff_ratio": 2.4158453015843406e-12,
+    "max_nonswitch_diff_all": 2.4158453015843406e-12,
+    "max_quote_equals_panama_plus_rolljump_err": 2.220446049250313e-16,
+    "n_nonswitch_verified": 186042,
+    "n_decomp_verified": 238241
+  },
+  "elapsed_seconds": 512.78
+}

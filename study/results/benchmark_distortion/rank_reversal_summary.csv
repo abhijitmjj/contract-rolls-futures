@@ -1,0 +1,17 @@
+protocol,support,reference,convention,n_models,kendall_tau,kendall_p,spearman_rho,spearman_p,pairwise_comparisons,pairwise_flips,pairwise_flip_rate_pct,top1_reference,top1_convention,top1_flipped,top3_overlap
+core_2021_2023,full_support,active_quote,active_quote,8,0.9999999999999998,4.96031746031746e-05,1.0,0.0,28,0,0.0,roll_rule,roll_rule,False,3
+core_2021_2023,full_support,active_quote,fixed_contract,8,0.0,1.0,0.0,1.0,28,14,50.0,roll_rule,persistence,True,1
+core_2021_2023,full_support,active_quote,panama,8,-0.14285714285714285,0.7195436507936508,-0.19047619047619052,0.6514014957024813,28,16,57.142857142857146,roll_rule,persistence,True,0
+core_2021_2023,full_support,active_quote,ratio,8,-0.14285714285714285,0.7195436507936508,-0.19047619047619052,0.6514014957024813,28,16,57.142857142857146,roll_rule,persistence,True,0
+core_2021_2023,common_support,active_quote,active_quote,8,0.9999999999999998,4.96031746031746e-05,1.0,0.0,28,0,0.0,roll_rule,roll_rule,False,3
+core_2021_2023,common_support,active_quote,fixed_contract,8,0.21428571428571427,0.5484126984126985,0.14285714285714288,0.7357648598798119,28,11,39.285714285714285,roll_rule,persistence,True,2
+core_2021_2023,common_support,active_quote,panama,8,0.21428571428571427,0.5484126984126985,0.14285714285714288,0.7357648598798119,28,11,39.285714285714285,roll_rule,persistence,True,2
+core_2021_2023,common_support,active_quote,ratio,8,0.21428571428571427,0.5484126984126985,0.14285714285714288,0.7357648598798119,28,11,39.285714285714285,roll_rule,persistence,True,2
+rolling_2016_2023,full_support,active_quote,active_quote,8,0.9999999999999998,4.96031746031746e-05,1.0,0.0,28,0,0.0,roll_rule,roll_rule,False,3
+rolling_2016_2023,full_support,active_quote,fixed_contract,8,-0.07142857142857142,0.9048611111111111,-0.14285714285714288,0.7357648598798119,28,15,53.57142857142857,roll_rule,persistence,True,1
+rolling_2016_2023,full_support,active_quote,panama,8,-0.07142857142857142,0.9048611111111111,-0.14285714285714288,0.7357648598798119,28,15,53.57142857142857,roll_rule,persistence,True,1
+rolling_2016_2023,full_support,active_quote,ratio,8,-0.14285714285714285,0.7195436507936508,-0.261904761904762,0.5309228615658009,28,16,57.142857142857146,roll_rule,persistence,True,1
+rolling_2016_2023,common_support,active_quote,active_quote,8,0.9999999999999998,4.96031746031746e-05,1.0,0.0,28,0,0.0,roll_rule,roll_rule,False,3
+rolling_2016_2023,common_support,active_quote,fixed_contract,8,0.0,1.0,-0.04761904761904763,0.9108491685195836,28,14,50.0,roll_rule,persistence,True,1
+rolling_2016_2023,common_support,active_quote,panama,8,-0.07142857142857142,0.9048611111111111,-0.09523809523809526,0.8225054302036114,28,15,53.57142857142857,roll_rule,persistence,True,1
+rolling_2016_2023,common_support,active_quote,ratio,8,-0.07142857142857142,0.9048611111111111,-0.14285714285714288,0.7357648598798119,28,15,53.57142857142857,roll_rule,persistence,True,1

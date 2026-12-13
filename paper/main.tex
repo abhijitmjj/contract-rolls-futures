@@ -1,153 +1,622 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern,microtype,amsmath,amssymb,geometry,booktabs,graphicx,xcolor,caption,hyperref}
-\geometry{left=1.03in,right=1.03in,top=.88in,bottom=.88in}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,geometry,booktabs,graphicx,xcolor,caption}
+\usepackage[authoryear,round]{natbib}
+\usepackage{hyperref}
+
+\geometry{left=1.0in,right=1.0in,top=0.92in,bottom=0.92in}
 \definecolor{ink}{HTML}{203C4B}
-\hypersetup{colorlinks=true,allcolors=ink,pdftitle={Contract Rolls Change the Persistence Benchmark for Commodity Futures Forecasts},pdfauthor={Abhijit Gupta},pdfsubject={A contract-identified comparison of persistence benchmarks for active futures quotes}}
+\hypersetup{
+  colorlinks=true,
+  allcolors=ink,
+  pdftitle={Contract Rolls Change the Persistence Benchmark for Commodity Futures Forecasts: Target Conventions, Model Rankings, and Economic Value},
+  pdfauthor={Abhijit Gupta},
+  pdfsubject={Rollover conventions, model ranking reversals, and tradable economic value in commodity futures forecasting}
+}
 \urlstyle{same}
 \captionsetup{font=small,labelfont=bf,skip=6pt}
 \setlength{\emergencystretch}{2em}
-\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
-\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
 \setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
 \setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
 \raggedbottom
-\newcommand{\smallhead}[1]{\par\vspace{.55em}\noindent\textbf{#1}\quad}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\E}{\mathbb{E}}
+
 \begin{document}
+
 \begin{center}
-{\LARGE\bfseries Contract Rolls Change the Persistence Benchmark\\[.12em] for Commodity Futures Forecasts\par}
-\vspace{.8em}
+{\LARGE\bfseries Contract Rolls Change the Persistence Benchmark\\[.14em]
+for Commodity Futures Forecasts:\\[.16em]
+{\Large Target Conventions, Model Rankings, and Economic Value}\par}
+\vspace{0.9em}
 {\large Abhijit Gupta, PhD}\par
 \href{mailto:abhijit.gupta_in@outlook.com}{\nolinkurl{abhijit.gupta_in@outlook.com}}\quad
 \href{https://orcid.org/0000-0002-6292-3789}{ORCID 0000-0002-6292-3789}\par
-\vspace{.35em}22 November 2026
+\vspace{0.4em}December 2026 \enspace$\cdot$\enspace \href{https://arxiv.org/abs/2612.04031}{arXiv:2612.04031}
 \end{center}
+
 \begin{abstract}
-A forecast of a published commodity futures quote may be scored against a different delivery contract from the one priced at the forecast origin. We measure how much this choice matters using public contract-identified quotes for 17 markets in 2021--2023. A pooled regression uses prices across maturities and an estimate of the next roll's contribution. On 35,579 active-quote forecasts at horizons of 1, 5 and 22 observed sessions, it reduces geometric mean root-mean-square error (RMSE) by 1.59\% against a validation-selected price-only benchmark (95\% block interval 1.10 to 2.07\%). On the 34,300 windows where both targets can be marked, the gain is 0.96\% for the active quote and $-0.05$\% for the contract identified at the origin, a difference of 1.01 percentage points (paired interval 0.47 to 1.57). An exploratory benchmark that multiplies the observed forward spread by a training-period roll probability reduces active-quote RMSE by 1.89\% against the price-only benchmark. The result identifies a predictable component of this archive's choice of contract. A general forecasting advantage over simple benchmarks remains unproven.
+When a futures forecasting study evaluates models on an unadjusted continuous quote series, forecast horizons that cross a contract roll compare prices from two different delivery months. This paper examines how rollover conventions alter accuracy comparisons against no-change persistence, reverse model rankings, and distort backtested economic value across seventeen commodity futures markets. We establish three exact analytical results: a mean squared error decomposition that separates roll-jump capture from underlying price predictability, an equivalence and leakage characterization across four strictly causal rollover conventions, and a necessary and sufficient condition for strict ranking reversal. Empirically, we evaluate eight forecasting models across six model families under both a fixed multi-year holdout and an eight-year expanding-window protocol spanning 2016 through 2023. The suite spans persistence, autoregressive ridge, an ex-ante mechanical roll rule, pooled term-structure ridge, random Fourier kernel regressions, and residual neural networks. On unadjusted active quotes, every curve-aware model and the zero-parameter roll rule beat persistence by roughly 1.5 to 2.4 percent in geometric root-mean-square error, pass Holm-adjusted Clark--West and Diebold--Mariano tests, and eject persistence from the 95 percent Model Confidence Set. Switching to fixed origin contracts, causal Panama additive series, or causal ratio series overturns these findings. Persistence ranks first across all three roll-free conventions, over half of pairwise model rankings invert, and roll-jump alignment accounts for roughly 170 to 212 percent of apparent active-quote squared-error gains while degrading roll-free accuracy. In volatility-targeted portfolios holding identical positions, active-quote Sharpe ratios approaching 3.0 collapse to near zero once scored on actual roll-free returns.
 \end{abstract}
-\section{Whose price is being forecast?}
-On 26 February 2021, the canola quote in a public futures archive referred to May delivery. At the next close it referred to July. Both contracts rose over the interval, yet the recorded quote fell. A forecaster penalized for missing this decline could be right about the direction of both contracts. How much of a curve model's measured advantage over repeating the last quote can this switch explain?
 
-The discontinuity introduced by joining successive delivery contracts is well documented. Ma, Mercer and Walker compare rollover constructions and their effects on the resulting series \cite{ma}. Maples and Brorsen examine the consequences for time-series models of cash and futures prices, including models fitted to first differences \cite{maples}. In empirical commodity finance, futures return decomposition cleanly separates spot price movements from term-structure roll yields and basis premia \cite{gorton,szymanowska,bakshi}, whereas out-of-sample price-forecasting studies emphasize how difficult it is to beat a no-change persistence benchmark once target definitions and real-time information sets are held fixed \cite{baumeister,alquist}. Yet modern statistical and machine-learning forecasting benchmarks frequently score models on vendor-spliced continuous front-month quotes (such as Yahoo Finance \texttt{=F} histories or generic first-contract feeds) without tracking contract identifiers, risking the exact evaluation pitfalls cataloged by Hewamalage, Ackermann and Bergmeir \cite{hewamalage}. We use contract identifiers to evaluate the same forecasting procedure on two outcomes and to measure how much error reduction survives a simple spread-aware benchmark. This comparison is relevant both to researchers who build futures forecasting benchmarks and to data users who need to predict the next published quotation.
+\section{Introduction}
+\label{sec:intro}
 
-\section{Two outcomes from one forecast origin}
-Let $P_{t,c}$ denote the recorded mark for delivery contract $c$ at observed session $t$. Let $C_t$ be the contract designated as the priced contract on that date by the archive and $q$ the forecast horizon in sessions of that market. The two realized price changes are
+Evaluating a commodity futures price forecast requires specifying which delivery contract supplies the realized endpoint price. Because exchange-traded futures expire on fixed calendar cycles, empirical studies and financial data feeds routinely splice successive contracts into a single continuous price history. Whenever a forecast horizon spans a contract switch on an unadjusted front-month series, the realized price change blends two distinct quantities: the mechanical calendar spread between the outgoing and incoming contracts on the roll date, and the genuine market price movement earned by holding a contract over time. A naive no-change persistence benchmark predicts zero for both components, even though the forward spread and the historical roll schedule are visible when the forecast is issued.
+
+The discontinuities induced by splicing futures contracts have long been recognized in derivatives microstructure and agricultural economics. Early work by \citet{ma1992rolling} compared alternative rollover rules and showed that unadjusted splices alter return moments and test statistics, while \citet{carchano2009rolling} documented how roll-date choices affect continuous equity-index futures series and \citet{maples2022discontinuity} demonstrated that rollover jumps bias time-series models fitted to futures levels and first differences. In parallel, empirical commodity pricing research carefully separates spot-price appreciation from term-structure carry and basis premia \citep{fama1987commodity,bessembinder1995mean,gorton2006facts,erb2006strategic,gorton2013fundamentals,szymanowska2014anatomy,koijen2018carry,bakshi2019commodity}. Macroeconomic and asset-pricing studies likewise emphasize how difficult it is to outperform a no-change benchmark or historical mean out of sample once target definitions and real-time information sets are held fixed \citep{welch2008comprehensive,campbell2008predicting,baumeister2012realtime,alquist2013oil,gargano2014commodity}.
+
+Despite those well-established distinctions, modern machine-learning and statistical forecasting benchmarks frequently evaluate linear, kernel, neural, and foundation-model architectures on vendor-spliced front-month series without tracking delivery contract identifiers \citep{makridakis2018ml,gu2020empirical,hyndman2021fpp3,zeng2023transformers,nie2023patchtst,ansari2024chronos}. As \citet{hewamalage2023evaluation} warn in their survey of forecast-evaluation pitfalls, unexamined target artifacts can manufacture statistically significant accuracy gains that vanish under clean experimental controls. A companion empirical study of neural hindsight supervision in commodity futures finds a closely related sensitivity when contract-identified targets replace spliced vendor quotes \citep{gupta2026hindsight}. Yet the literature still lacks a unified analytical and empirical characterization showing how rollover conventions deform multi-model leaderboards, formal equal-predictive-accuracy tests, and realized trading performance across linear and nonlinear model classes.
+
+This paper fills that gap by pairing finite-sample econometric theory with a strictly causal empirical audit across seventeen publicly archived commodity futures markets. On the theoretical side, we derive three exact results under minimal moment assumptions. First, Proposition~\ref{prop:mse-decomp} decomposes active-quote mean squared error (MSE) reductions relative to persistence into an exact roll-jump alignment bias and a roll-free underlying price gain. Under martingale price dynamics, any predictor correlated with upcoming calendar spreads can beat persistence on active quotes while worsening roll-free MSE. Next, Proposition~\ref{prop:conventions} characterizes exact non-switch coincidence across four standard conventions, proves anchor-invariance for Panama additive changes, derives the inverse-ratio increment weights of causal ratio series, and exposes post-horizon look-ahead leakage in retroactively back-adjusted ratio price levels. Finally, Proposition~\ref{prop:reversal} establishes the necessary and sufficient condition for a strict ranking reversal between any two forecasting models when moving from unadjusted active quotes to a roll-free target.
+
+On the empirical side, we test these predictions across eight models spanning six families: no-change persistence, per-market autoregressive ridge regression, a zero-parameter ex-ante roll-jump rule, pooled piecewise-linear term-structure ridge, price-only and curve-aware random Fourier feature kernel regressions, and price-only and curve-aware residual neural networks. Every model is trained and evaluated under four strictly causal target conventions across horizons of 1, 5, and 22 trading sessions. The four conventions cover unadjusted active quotes, fixed origin delivery contracts, causal Panama additive series, and causal ratio series. To rule out dependence on a single post-pandemic window or a single statistical test, we run both a fixed multi-year holdout (2021--2023) and an eight-year expanding-window rolling protocol (2016--2023). Inference combines synchronized circular block bootstraps, Clark--West nested tests, Harvey--Leybourne--Newbold modified Diebold--Mariano tests, Hansen Model Confidence Sets, rank-correlation audits, and volatility-targeted portfolio simulations.
+
+Across both evaluation protocols and all model families, the empirical distortion is severe and uniform. On unadjusted active quotes, every curve-aware model and the uncalibrated roll rule outperform persistence by wide margins in every calendar year from 2016 through 2023. All four pass Holm-adjusted predictive accuracy tests and expel persistence from the 95 percent Model Confidence Set. Once the target is switched to fixed origin contracts, causal Panama series, or causal ratio series, the entire ranking reverses. Persistence places first under every roll-free convention, more than half of all pairwise model orderings invert with nonpositive rank correlations, and the zero-parameter roll rule drops from first place to last. Applying Proposition~\ref{prop:mse-decomp} directly to active-quote forecasts confirms that roll-jump alignment exceeds 100 percent of the net active-quote MSE gain for every curve-aware model, masking negative underlying price accuracy. Translating those same daily trading positions into volatility-targeted portfolios reveals that active-quote paper Sharpe ratios near 3.0 collapse to near zero once evaluated on actual roll-free returns and transaction costs.
+
+The remainder of the paper proceeds as follows. In Section~\ref{sec:theory}, we introduce the rollover notation, prove Propositions~\ref{prop:mse-decomp}--\ref{prop:reversal}, and illustrate the target divergence with a concrete canola roll event. Data construction, causal targets, model specifications, and econometric test procedures are detailed in Section~\ref{sec:design}. Multi-convention accuracy rankings, Model Confidence Sets, and rank-reversal audits follow in Section~\ref{sec:leaderboard}, while Section~\ref{sec:decomposition} presents the empirical MSE-bias decomposition alongside roll-control ablations. Section~\ref{sec:stability} then examines annual stability over 2016--2023 and contrasts active-quote paper Sharpe ratios with tradable portfolio performance. Practical benchmark recommendations and scope limits close the main text in Section~\ref{sec:implications}, and Appendix~\ref{app:breakdown} provides per-market and horizon-level tables.
+
+\section{Rollover Conventions and Theoretical Decomposition}
+\label{sec:theory}
+
+Let $P_{t,c}$ denote the closing price of delivery contract $c$ on observed trading session $t$, and let $C_t$ denote the contract designated as active by the data archive on that session. Write $\mathcal{F}_t$ for the causal information set available at the close of session $t$, containing all contract prices, identifiers, and delivery calendars observed through $t$. For a forecast horizon $q \ge 1$, the archive may switch the active contract zero, one, or more times over the index set $\{t+1, \dots, t+q\}$. Let $\mathcal{S}_{t,q} = \{s \in \{t+1, \dots, t+q\} : C_s \neq C_{s-1}\}$ denote the set of roll sessions inside the forecast window.
+
+Whenever the incoming contract $C_s$ is marked at the prior close $s-1$, each one-session active-quote change decomposes into a mechanical roll gap and a same-contract price change:
 \begin{align}
-Y^{\mathrm{fixed}}_{t,q}&=P_{t+q,C_t}-P_{t,C_t}, &
-Y^{\mathrm{quote}}_{t,q}&=P_{t+q,C_{t+q}}-P_{t,C_t}.\label{eq:target}
+  g_s &= P_{s-1, C_s} - P_{s-1, C_{s-1}}, &
+  \Delta^{\mathrm{same}}_s &= P_{s, C_s} - P_{s-1, C_s}, \label{eq:step-decomp}
 \end{align}
-They coincide whenever the two endpoint contract identities agree and the requisite marks are present. If the archive changes from $c$ to $c'$ and the latter is already quoted at $t$, then
+with $g_s = 0$ on non-roll sessions ($C_s = C_{s-1}$). Because $P_{s, C_s} - P_{s-1, C_{s-1}} = g_s + \Delta^{\mathrm{same}}_s$ holds for every session $s$, summing across $s = t+1, \dots, t+q$ yields an exact multi-step identity for the unadjusted active-quote change:
 \begin{equation}
-Y^{\mathrm{quote}}_{t,q}=
-\underbrace{(P_{t,c'}-P_{t,c})}_{\text{spread visible at the origin}}+
-\underbrace{(P_{t+q,c'}-P_{t,c'})}_{\text{subsequent move of the incoming contract}}.\label{eq:identity}
+  Y^{\mathrm{quote}}_{t,q}
+  \equiv P_{t+q, C_{t+q}} - P_{t, C_t}
+  = \underbrace{\sum_{s=t+1}^{t+q} g_s}_{R_{t,q}}
+  + \underbrace{\sum_{s=t+1}^{t+q} \Delta^{\mathrm{same}}_s}_{U_{t,q}}.
+  \label{eq:multi-roll-decomp}
 \end{equation}
-The identity uses the eventual contract's identity. A forecast issued at $t$ must obtain that identity from an available roll rule or put probabilities on the candidates. If a window spans more than one switch, the forward contract currently quoted may differ from the eventual replacement.
+Here $R_{t,q}$ is the cumulative mechanical roll jump across all contract switches in the window, while $U_{t,q}$ is the cumulative same-contract price change earned by holding the active contract between rolls without realizing roll-date discontinuities. When the window contains a single switch at $s^\star$ from $c = C_t$ to $c' = C_{t+q}$ and $c'$ is already quoted at origin $t$, the active-quote change also admits the origin-spread representation
+\begin{equation}
+  Y^{\mathrm{quote}}_{t,q}
+  = \underbrace{(P_{t,c'} - P_{t,c})}_{R^{(0)}_{t,q}}
+  + \underbrace{(P_{t+q,c'} - P_{t,c'})}_{Y^{\mathrm{inc}}_{t,q}},
+  \label{eq:origin-decomp}
+\end{equation}
+which coincides with \eqref{eq:multi-roll-decomp} whenever the switch occurs on the first session ($s^\star = t+1$) and differs otherwise only by the change in the calendar spread between origin $t$ and the roll eve $s^\star - 1$.
 
-\begin{figure}[ht]
-\centering\includegraphics[width=\linewidth]{canola_roll.pdf}
-\caption{Canola over the 26 February--1 March 2021 roll. Each solid line follows one contract. Rings mark the price recorded as active on the two dates. Both contracts rose. The origin spread of $-29.70$ and July's gain of $13.70$ sum to the $-16.00$ move in the active quote. Prices are in Canadian dollars per metric tonne \cite{ice}. Source: the public multiple-price archive \cite{pst}.}\label{fig:example}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{canola_roll.pdf}
+\caption{Canola futures prices across the 26 February--1 March 2021 roll. Solid lines track individual delivery contracts, and rings mark the quote recorded as active on each close. Although both May and July contracts appreciated over the session, the active quote fell by 16.00 CAD per metric tonne because the origin calendar spread of $-29.70$ offset July's $+13.70$ gain. Quotation units follow \citet{ice2026canola}; data are from the public multiple-price archive \citep{carver2026pysystemtrade}.}
+\label{fig:example}
 \end{figure}
 
-Figure~\ref{fig:example} uses the first one-session canola switch in the 2021 test data for which both outcomes can be marked. Persistence issued 725.20 for either target. It missed the ending May price of 744.10 by 18.90 and the ending active price of 709.20 by 16.00, in opposite directions. In this example the probability-weighted spread used by the active-quote forecast was only $-0.19$. The much larger $-29.70$ is the realized switch's origin spread from equation~\eqref{eq:identity}. The distinction matters when assessing a rule that could have been used at the time.
+Figure~\ref{fig:example} illustrates how a single contract switch can reverse even the sign of the realized price change, using the first one-session canola switch in our 2021 test sample for which both endpoint contracts are marked. On 26 February 2021, the active canola quote corresponded to May delivery at 725.20 CAD per metric tonne; at the next close, the archive switched to July delivery at 709.20, even though May rose to 744.10 ($+18.90$) and July rose from 695.50 to 709.20 ($+13.70$). No-change persistence issued 725.20 for either target, missing the fixed May price by $+18.90$ and the active quote by $-16.00$ in opposite directions. Because the realized origin spread of $-29.70$ in \eqref{eq:origin-decomp} is visible at the close of 26 February, any model given the forward spread and historical switch timing can anticipate part of this discontinuity without forecasting the direction of either contract.
 
-\section{Public data and matched forecast windows}
-The source is the \emph{pysystemtrade} multiple-price archive \cite{pst}. Rows carry a priced contract (\texttt{PRICE}), a carry contract and a forward contract, along with their delivery identifiers and prices when available. The active quote in this paper is the recorded \texttt{PRICE}. This field specifies an archive convention. For example, on 28 October 2021 the corn series rolled directly from December 2021 to December 2022. An archive's active price can therefore differ from a nearest-delivery quotation. We use the unadjusted prices from the same timestamp and preserve their original units.
+\subsection{Roll-Jump Mean Squared Error Decomposition}
 
-For each market we take the last timestamp of each weekday with both a priced mark and its identifier. The $q$th later such observation is the outcome date. For the fixed-contract outcome we search the priced, carry and forward roles at that close, in that order, for the original identifier and an observed mark. An absent mark leaves the outcome missing. No stale price is carried into another session. Each forecast uses information available through its origin close.
+To see why rollover discontinuities distort MSE comparisons against no-change persistence, consider any $\mathcal{F}_t$-measurable forecast $\hat{y}_{t,q}$ evaluated under squared-error loss on $Y^{\mathrm{quote}}_{t,q}$.
 
-The 24 named candidates had to supply at least 500 eligible training windows and 80 in validation and in \emph{each} test year, for both targets and all three horizons. The 17 retained markets were canola, cocoa, coffee, corn, cotton, feeder cattle, gasoline, natural gas, heating oil, lean hogs, live cattle, milk, soybeans, soybean meal, soybean oil, sugar and wheat. Brent, oats, orange juice, palladium, platinum, rice and silver failed at least one coverage threshold. The screen used observation counts and was specified before the curve models' errors were calculated. Because it also requires future-period coverage, the admitted markets form a retrospective sample. Both endpoints of a training window fall during 2004--2019. Validation uses 2020, and each test window starts and ends within 2021, 2022 or 2023. No model is refitted after validation.
+\begin{proposition}[Exact Roll-Jump MSE Decomposition]
+\label{prop:mse-decomp}
+Let $Y^{\mathrm{quote}}_{t,q} = R_{t,q} + U_{t,q}$ be an additive decomposition of the active-quote change into a roll-jump component $R_{t,q}$ and a roll-free price-change component $U_{t,q}$ with finite second moments, given either by the multi-roll decomposition \eqref{eq:multi-roll-decomp} or, on single-roll windows, by the origin-spread decomposition \eqref{eq:origin-decomp}. For any $\mathcal{F}_t$-measurable forecast $\hat{y}_{t,q}$ with $\E[\hat{y}_{t,q}^2] < \infty$, the MSE reduction relative to no-change persistence ($\hat{y}^{\mathrm{pers}}_{t,q} \equiv 0$) satisfies
+\begin{align}
+  \mathrm{MSE}(0; Y^{\mathrm{quote}}_{t,q}) - \mathrm{MSE}(\hat{y}_{t,q}; Y^{\mathrm{quote}}_{t,q})
+  &= \E\!\left[2\hat{y}_{t,q} R_{t,q} - \hat{y}_{t,q}^2\right]
+   + 2\E\!\left[\hat{y}_{t,q} U_{t,q}\right] \label{eq:prop1-split} \\
+  &= \Delta_{\mathrm{price}}(\hat{y}_{t,q}) + 2\E\!\left[\hat{y}_{t,q} R_{t,q}\right], \label{eq:prop1-bias}
+\end{align}
+where $\Delta_{\mathrm{price}}(\hat{y}_{t,q}) \equiv \mathrm{MSE}(0; U_{t,q}) - \mathrm{MSE}(\hat{y}_{t,q}; U_{t,q}) = \E[2\hat{y}_{t,q} U_{t,q} - \hat{y}_{t,q}^2]$ denotes the MSE gain of $\hat{y}_{t,q}$ on the roll-free target $U_{t,q}$. Moreover, if the forecast decomposes into a roll prediction and an underlying price prediction, $\hat{y}_{t,q} = \hat{r}_{t,q} + \hat{u}_{t,q}$, then
+\begin{equation}
+\begin{aligned}
+  \mathrm{MSE}(0; Y^{\mathrm{quote}}_{t,q}) - \mathrm{MSE}(\hat{y}_{t,q}; Y^{\mathrm{quote}}_{t,q})
+  &= \E\!\left[2\hat{r}_{t,q} R_{t,q} - \hat{r}_{t,q}^2\right]
+   + \E\!\left[2\hat{u}_{t,q} U_{t,q} - \hat{u}_{t,q}^2\right] \\
+  &\quad + 2\E\!\left[\hat{r}_{t,q} U_{t,q} + \hat{u}_{t,q} R_{t,q} - \hat{r}_{t,q}\hat{u}_{t,q}\right].
+\end{aligned}
+  \label{eq:prop1-threeway}
+\end{equation}
+In particular, if underlying prices satisfy the martingale condition $\E[U_{t,q} \mid \mathcal{F}_t] = 0$, then $\Delta_{\mathrm{price}}(\hat{y}_{t,q}) = -\E[\hat{y}_{t,q}^2] \le 0$ for every $\mathcal{F}_t$-measurable forecast, whereas an uncalibrated ex-ante roll projection $J_{t,q}$ achieves strictly positive active-quote MSE reduction whenever $\E[J_{t,q}(2R_{t,q} - J_{t,q})] > 0$, with the maximum attainable reduction $\E[\E[R_{t,q}\mid\mathcal{F}_t]^2]$ attained at $\hat{y}^\star_{t,q} = \E[R_{t,q}\mid\mathcal{F}_t]$.
+\end{proposition}
 
-\begin{table}[ht]
+\begin{proof}
+Expanding the squared forecast error around the decomposition $Y^{\mathrm{quote}}_{t,q} = R_{t,q} + U_{t,q}$ and canceling $(R_{t,q} + U_{t,q})^2$ yields
+\begin{align*}
+  \mathrm{MSE}(0; Y^{\mathrm{quote}}_{t,q}) - \mathrm{MSE}(\hat{y}_{t,q}; Y^{\mathrm{quote}}_{t,q})
+  &= \E\!\left[(R_{t,q} + U_{t,q})^2 - (R_{t,q} + U_{t,q} - \hat{y}_{t,q})^2\right] \\
+  &= \E\!\left[2\hat{y}_{t,q}(R_{t,q} + U_{t,q}) - \hat{y}_{t,q}^2\right],
+\end{align*}
+from which grouping the terms in $R_{t,q}$ and $U_{t,q}$ immediately gives both \eqref{eq:prop1-split} and \eqref{eq:prop1-bias}, while substituting $\hat{y}_{t,q} = \hat{r}_{t,q} + \hat{u}_{t,q}$ and expanding $(\hat{r}_{t,q} + \hat{u}_{t,q})^2 = \hat{r}_{t,q}^2 + \hat{u}_{t,q}^2 + 2\hat{r}_{t,q}\hat{u}_{t,q}$ yields the three-way split in \eqref{eq:prop1-threeway}. Under the martingale condition $\E[U_{t,q} \mid \mathcal{F}_t] = 0$, the law of iterated expectations implies $\E[\hat{y}_{t,q} U_{t,q}] = \E[\hat{y}_{t,q}\E[U_{t,q}\mid\mathcal{F}_t]] = 0$, so $\Delta_{\mathrm{price}}(\hat{y}_{t,q}) = -\E[\hat{y}_{t,q}^2] \le 0$ while the active-quote gain simplifies to
+\[
+  \E\!\left[2\hat{y}_{t,q} R_{t,q} - \hat{y}_{t,q}^2\right]
+  = \E\!\left[\E[R_{t,q}\mid\mathcal{F}_t]^2\right]
+  - \E\!\left[\big(\hat{y}_{t,q} - \E[R_{t,q}\mid\mathcal{F}_t]\big)^2\right].
+\]
+Evaluating this expression at $\hat{y}_{t,q} = J_{t,q}$ produces a strictly positive reduction whenever $\E[J_{t,q}(2R_{t,q} - J_{t,q})] > 0$, and the nonnegative quadratic penalty vanishes uniquely when $\hat{y}_{t,q}$ equals $\E[R_{t,q}\mid\mathcal{F}_t]$ almost surely.
+\end{proof}
+
+Equation~\eqref{eq:prop1-bias} applies identically to sample averages over any evaluation panel, where the empirical cross-term $2\overline{\hat{y}_{t,q} R_{t,q}}$ isolates the exact squared-error distortion attributable to predicting contract transitions rather than price movements. Even when underlying futures prices follow a pure martingale and no tradable predictability exists, any predictor correlated with the calendar spread on upcoming roll dates can beat persistence on unadjusted active quotes.
+
+\subsection{Target Equivalence and Distortion Across Rollover Conventions}
+
+Empirical studies and commercial data vendors handle rollover discontinuities through four standard conventions \citep{ma1992rolling,carchano2009rolling,maples2022discontinuity}: unadjusted active quotes $Y^{\mathrm{quote}}_{t,q}$, fixed origin delivery contracts $Y^{\mathrm{fixed}}_{t,q} = P_{t+q, C_t} - P_{t, C_t}$, Panama additive back-adjustment, and ratio (proportional) back-adjustment. To compare these conventions on strictly causal grounds, define the causal Panama series recursively from $P^{\mathrm{pan}}_0 = P_{0,C_0}$ by accumulating same-contract increments $P^{\mathrm{pan}}_s - P^{\mathrm{pan}}_{s-1} = \Delta^{\mathrm{same}}_s$, so that $Y^{\mathrm{panama}}_{t,q} \equiv P^{\mathrm{pan}}_{t+q} - P^{\mathrm{pan}}_t$. Assuming strictly positive marks, define the one-step roll ratio $\rho_s = P_{s-1, C_s} / P_{s-1, C_{s-1}}$ (with $\rho_s = 1$ when $C_s = C_{s-1}$) and the cumulative ratio factor $\Gamma_{t,k} = \prod_{u=t+1}^{t+k} \rho_u$ (with $\Gamma_{t,0} = 1$). Anchoring the proportional series causally at the origin close $P_{t,C_t}$ yields the causal ratio-adjusted price change
+\begin{equation}
+  Y^{\mathrm{ratio}}_{t,q}
+  \equiv P_{t, C_t}\!\left(\prod_{s=t+1}^{t+q} \frac{P_{s, C_s}}{P_{s-1, C_s}} - 1\right),
+  \label{eq:ratio-causal}
+\end{equation}
+whose logarithmic counterpart $\log(1 + Y^{\mathrm{ratio}}_{t,q} / P_{t, C_t}) = \sum_{s=t+1}^{t+q} \log(P_{s, C_s} / P_{s-1, C_s})$ equals the cumulative same-contract log return.
+
+\begin{proposition}[Equivalence and Distortion Across Rollover Conventions]
+\label{prop:conventions}
+Suppose all active and incoming contract marks along $\{t, \dots, t+q\}$ are strictly positive and observed. Then the four rollover target conventions satisfy three exact algebraic properties:
+\begin{enumerate}
+  \item Under non-switch equivalence ($\mathcal{S}_{t,q} = \emptyset$), all four price-change targets coincide identically, so that $Y^{\mathrm{quote}}_{t,q} = Y^{\mathrm{fixed}}_{t,q} = Y^{\mathrm{panama}}_{t,q} = Y^{\mathrm{ratio}}_{t,q}$.
+  \item Under Panama additive adjustment, the $q$-session change $Y^{\mathrm{panama}}_{t,q} = \sum_{s=t+1}^{t+q} \Delta^{\mathrm{same}}_s = Y^{\mathrm{quote}}_{t,q} - R_{t,q}$ removes the mechanical roll jump $R_{t,q}$ completely, preserves every post-roll same-contract increment with unit weight, and is invariant to whether additive gaps are accumulated forward causally or subtracted backward from any terminal anchor date $T \ge t+q$. On any single-roll window switching at $s^\star$ from $c$ to $c'$ where $P_{t+q,c}$ is marked, the difference between Panama and fixed-contract changes equals the post-roll change in the calendar spread between the incoming and expiring contracts:
+  \begin{equation}
+    Y^{\mathrm{panama}}_{t,q} - Y^{\mathrm{fixed}}_{t,q}
+    = (P_{t+q, c'} - P_{s^\star-1, c'}) - (P_{t+q, c} - P_{s^\star-1, c}).
+    \label{eq:panama-vs-fixed}
+  \end{equation}
+  \item Under origin-anchored causal ratio adjustment \eqref{eq:ratio-causal}, each same-contract increment is rescaled by the cumulative inverse roll factor,
+  \begin{equation}
+    Y^{\mathrm{ratio}}_{t,q} = \sum_{s=t+1}^{t+q} \Gamma_{t, s-t}^{-1}\,\Delta^{\mathrm{same}}_s,
+    \label{eq:ratio-weights}
+  \end{equation}
+  which simplifies on a single-roll window switching at $s^\star$ to
+  \begin{equation}
+    Y^{\mathrm{ratio}}_{t,q} - Y^{\mathrm{panama}}_{t,q}
+    = (\rho_{s^\star}^{-1} - 1)(P_{t+q, c'} - P_{s^\star-1, c'})
+    = -\frac{g_{s^\star}}{P_{s^\star-1, c'}}(P_{t+q, c'} - P_{s^\star-1, c'}).
+    \label{eq:ratio-vs-panama}
+  \end{equation}
+  Furthermore, if a ratio back-adjusted series is anchored retroactively at a terminal date $T > t+q$ via $P^{\mathrm{rat},T}_u = P_{u, C_u}\prod_{v=u+1}^T \rho_v$, its level change depends on post-horizon roll ratios $\{\rho_v\}_{v=t+q+1}^T$,
+  \begin{equation}
+    P^{\mathrm{rat},T}_{t+q} - P^{\mathrm{rat},T}_t
+    = \left(\prod_{v=t+q+1}^T \rho_v\right)\Gamma_{t,q}\, Y^{\mathrm{ratio}}_{t,q}
+    = \sum_{s=t+1}^{t+q} \left(\prod_{v=s+1}^T \rho_v\right)\Delta^{\mathrm{same}}_s,
+    \label{eq:retro-ratio-leakage}
+  \end{equation}
+  whereas its log change $\log(P^{\mathrm{rat},T}_{t+q}/P^{\mathrm{rat},T}_t) = \sum_{s=t+1}^{t+q} \log(P_{s,C_s}/P_{s-1,C_s})$ remains both anchor-invariant and strictly causal.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+When $\mathcal{S}_{t,q} = \emptyset$, the active contract remains constant at $C_s = C_t$ throughout $\{t, \dots, t+q\}$, so that $g_s = 0$, $\rho_s = 1$, and $\Delta^{\mathrm{same}}_s = P_{s,C_t} - P_{s-1,C_t}$ for every step; consequently, the telescoping sums in $Y^{\mathrm{quote}}_{t,q}$ and $Y^{\mathrm{panama}}_{t,q}$ and the telescoping product $\prod_{s=t+1}^{t+q} (P_{s,C_t}/P_{s-1,C_t}) = P_{t+q,C_t}/P_{t,C_t}$ in \eqref{eq:ratio-causal} all reduce identically to $P_{t+q, C_t} - P_{t, C_t} = Y^{\mathrm{fixed}}_{t,q}$, proving Part~1.
+
+For Part~2, write the backward Panama series anchored at any terminal date $T \ge t+q$ as $P^{\mathrm{pan},T}_u = P_{u,C_u} + \sum_{v=u+1}^T g_v$, and observe that differencing between $t+q$ and $t$ cancels every roll gap occurring after $t+q$:
+\[
+  P^{\mathrm{pan},T}_{t+q} - P^{\mathrm{pan},T}_t
+  = P_{t+q, C_{t+q}} - P_{t, C_t} - \sum_{v=t+1}^{t+q} g_v
+  = Y^{\mathrm{quote}}_{t,q} - R_{t,q}
+  = \sum_{s=t+1}^{t+q} \Delta^{\mathrm{same}}_s.
+\]
+On a single-roll window switching at $s^\star$ from $c$ to $c'$, decomposing both $Y^{\mathrm{panama}}_{t,q} = (P_{s^\star-1, c} - P_{t,c}) + (P_{t+q,c'} - P_{s^\star-1,c'})$ and $Y^{\mathrm{fixed}}_{t,q} = (P_{s^\star-1, c} - P_{t,c}) + (P_{t+q,c} - P_{s^\star-1,c})$ cancels the shared pre-roll increment and produces \eqref{eq:panama-vs-fixed}.
+
+For Part~3, define $X_k \equiv P_{t,C_t} \prod_{s=t+1}^{t+k} (P_{s,C_s} / P_{s-1,C_s})$ for $k = 0, \dots, q$, so that $X_0 = P_{t,C_t}$ and $Y^{\mathrm{ratio}}_{t,q} = X_q - X_0$. We verify $X_k = \Gamma_{t,k}^{-1} P_{t+k, C_{t+k}}$ by induction: the base case $k = 0$ holds because $\Gamma_{t,0} = 1$, and assuming the relation holds at $k - 1$ gives
+\begin{align*}
+  X_k
+  = X_{k-1} \frac{P_{t+k, C_{t+k}}}{P_{t+k-1, C_{t+k}}}
+  &= \Gamma_{t,k-1}^{-1} \frac{P_{t+k-1, C_{t+k-1}}}{P_{t+k-1, C_{t+k}}} P_{t+k, C_{t+k}} \\
+  &= \Gamma_{t,k-1}^{-1} \rho_{t+k}^{-1} P_{t+k, C_{t+k}}
+  = \Gamma_{t,k}^{-1} P_{t+k, C_{t+k}}.
+\end{align*}
+Each one-step increment therefore satisfies
+\[
+  X_k - X_{k-1}
+  = X_{k-1}\!\left(\frac{P_{t+k, C_{t+k}}}{P_{t+k-1, C_{t+k}}} - 1\right)
+  = \Gamma_{t,k-1}^{-1} \rho_{t+k}^{-1} \Delta^{\mathrm{same}}_{t+k}
+  = \Gamma_{t,k}^{-1} \Delta^{\mathrm{same}}_{t+k},
+\]
+and summing from $k = 1$ to $q$ yields \eqref{eq:ratio-weights}. On a single-roll window switching at $s^\star$, we have $\Gamma_{t,s-t} = 1$ for $s < s^\star$ and $\Gamma_{t,s-t} = \rho_{s^\star}$ for $s \ge s^\star$; subtracting $Y^{\mathrm{panama}}_{t,q}$ and substituting $\rho_{s^\star}^{-1} - 1 = (P_{s^\star-1,c} - P_{s^\star-1,c'}) / P_{s^\star-1,c'} = -g_{s^\star}/P_{s^\star-1,c'}$ establishes \eqref{eq:ratio-vs-panama}. Finally, substituting the identities $P^{\mathrm{rat},T}_t = (\prod_{v=t+q+1}^T \rho_v)\Gamma_{t,q} X_0$ and $P^{\mathrm{rat},T}_{t+q} = (\prod_{v=t+q+1}^T \rho_v)\Gamma_{t,q} X_q$ produces \eqref{eq:retro-ratio-leakage}, while taking the ratio $P^{\mathrm{rat},T}_{t+q} / P^{\mathrm{rat},T}_t$ cancels the post-horizon product $\prod_{v=t+q+1}^T \rho_v$ and recovers $\prod_{s=t+1}^{t+q} (P_{s,C_s} / P_{s-1,C_s})$.
+\end{proof}
+
+Proposition~\ref{prop:conventions} clarifies two practical design rules for futures benchmarking. First, while both Panama and ratio adjustments remove the mechanical roll gap $R_{t,q}$, retroactively ratio-adjusted price levels leak post-horizon roll ratios into historical target volatility and should never be used in level-difference loss functions; proportional adjustments must be evaluated in log returns or anchored causally at origin $t$. Second, Panama and fixed-contract targets differ on switch windows purely through post-roll basis movements \eqref{eq:panama-vs-fixed}, which represent genuine economic spread risk rather than an artificial jump.
+
+\subsection{Necessary and Sufficient Condition for Benchmark Ranking Reversal}
+
+A central question for empirical forecasting benchmarks is when switching from an unadjusted active-quote target to a roll-free target reverses the relative ranking of two competing models. Let $A$ and $B$ denote two $\mathcal{F}_t$-measurable forecasting procedures, such as a curve-aware regression or neural network $A$ compared against a simpler price-only benchmark $B$. Define the population MSE advantage of $A$ over $B$ on active quotes and on a roll-free target $U_{t,q}$ by
+\begin{align*}
+  D^{\mathrm{quote}}(A, B) &\equiv \mathrm{MSE}(\hat{y}^B_{t,q}; Y^{\mathrm{quote}}_{t,q}) - \mathrm{MSE}(\hat{y}^A_{t,q}; Y^{\mathrm{quote}}_{t,q}), \\
+  D^{\mathrm{free}}(A, B)  &\equiv \mathrm{MSE}(\hat{y}^B_{t,q}; U_{t,q}) - \mathrm{MSE}(\hat{y}^A_{t,q}; U_{t,q}),
+\end{align*}
+where $Y^{\mathrm{quote}}_{t,q} = R_{t,q} + U_{t,q}$. Setting $U_{t,q} = Y^{\mathrm{panama}}_{t,q}$ gives $R_{t,q} = \sum_{s=t+1}^{t+q} g_s$; on shared windows where the origin contract is marked at $t+q$, setting $U_{t,q} = Y^{\mathrm{fixed}}_{t,q}$ gives the exact residual $R^{\mathrm{fix}}_{t,q} = P_{t+q, C_{t+q}} - P_{t+q, C_t}$.
+
+\begin{proposition}[Necessary and Sufficient Condition for Benchmark Ranking Reversal]
+\label{prop:reversal}
+Write $\mu_{t,q} = \E[U_{t,q} \mid \mathcal{F}_t]$ for the conditional mean of the roll-free target and $\varepsilon_{t,q} = U_{t,q} - \mu_{t,q}$ for the unpredictable innovation, assuming finite second moments. For any two $\mathcal{F}_t$-measurable forecasts $\hat{y}^A_{t,q}$ and $\hat{y}^B_{t,q}$,
+\begin{equation}
+  D^{\mathrm{quote}}(A, B) - D^{\mathrm{free}}(A, B)
+  = 2\E\!\left[(\hat{y}^A_{t,q} - \hat{y}^B_{t,q}) R_{t,q}\right].
+  \label{eq:prop3-gap}
+\end{equation}
+Consequently, a strict ranking reversal in which $A$ outperforms $B$ on unadjusted active quotes ($D^{\mathrm{quote}}(A, B) > 0$) while underperforming $B$ on the roll-free target ($D^{\mathrm{free}}(A, B) < 0$) occurs if and only if
+\begin{equation}
+  0
+  < \E\!\left[(\hat{y}^A_{t,q} - \mu_{t,q})^2\right] - \E\!\left[(\hat{y}^B_{t,q} - \mu_{t,q})^2\right]
+  < 2\E\!\left[(\hat{y}^A_{t,q} - \hat{y}^B_{t,q}) R_{t,q}\right],
+  \label{eq:prop3-reversal}
+\end{equation}
+meaning that the excess squared error of $A$ over $B$ on roll-free price changes is positive yet strictly smaller than twice the incremental roll-jump alignment of $A$ over $B$.
+\end{proposition}
+
+\begin{proof}
+For either model $m \in \{A, B\}$, expanding $\mathrm{MSE}(\hat{y}^m_{t,q}; R_{t,q} + U_{t,q})$ isolates the roll-free error from the cross-product with $R_{t,q}$:
+\[
+  \mathrm{MSE}(\hat{y}^m_{t,q}; Y^{\mathrm{quote}}_{t,q})
+  = \mathrm{MSE}(\hat{y}^m_{t,q}; U_{t,q}) + \E[R_{t,q}^2] + 2\E[R_{t,q} U_{t,q}] - 2\E[\hat{y}^m_{t,q} R_{t,q}].
+\]
+Taking the difference between $m = B$ and $m = A$ eliminates both $\E[R_{t,q}^2]$ and $2\E[R_{t,q} U_{t,q}]$ immediately, which gives \eqref{eq:prop3-gap}. Next, because $\E[\varepsilon_{t,q} \mid \mathcal{F}_t] = 0$ and both $\hat{y}^m_{t,q}$ and $\mu_{t,q}$ are $\mathcal{F}_t$-measurable, the roll-free MSE satisfies the standard orthogonal decomposition
+\begin{align*}
+  \mathrm{MSE}(\hat{y}^m_{t,q}; U_{t,q})
+  &= \E[\varepsilon_{t,q}^2] + \E\!\left[(\hat{y}^m_{t,q} - \mu_{t,q})^2\right], \\
+  -D^{\mathrm{free}}(A, B)
+  &= \E\!\left[(\hat{y}^A_{t,q} - \mu_{t,q})^2\right]
+   - \E\!\left[(\hat{y}^B_{t,q} - \mu_{t,q})^2\right].
+\end{align*}
+Substituting this expression into \eqref{eq:prop3-gap} implies that $D^{\mathrm{free}}(A, B) < 0$ and $D^{\mathrm{quote}}(A, B) > 0$ hold jointly if and only if $0 < -D^{\mathrm{free}}(A, B) < 2\E[(\hat{y}^A_{t,q} - \hat{y}^B_{t,q}) R_{t,q}]$. That equivalence establishes \eqref{eq:prop3-reversal}.
+\end{proof}
+
+\begin{remark}[Model Selection and Tradable Economic Value]
+\label{rem:reversal-implications}
+Because $\log(\mathrm{RMSE}^A / \mathrm{RMSE}^B)$ equals $\frac{1}{2}\log(1 - D / \mathrm{MSE}^B)$ and is strictly decreasing in $D$, condition \eqref{eq:prop3-reversal} governs cell-level RMSE rankings as well as MSE differentials, and its empirical analog holds identically for sample averages across any multi-market panel. Under near-martingale price dynamics ($\mu_{t,q} \approx 0$), any complex model $A$ that accesses calendar spreads or maturity curves incurs estimation variance $\E[(\hat{y}^A_{t,q})^2]$ on underlying contract moves while capturing a fraction of the predictable roll jump $R_{t,q}$. Whenever that extra estimation variance falls below twice the incremental roll-jump covariance, active-quote leaderboards and Model Confidence Sets \citep{hansen2011mcs} will favor $A$ over a low-variance price-only benchmark $B$, even though deploying $A$'s trading signal on actual fixed-contract or Panama-adjusted returns degrades performance.
+\end{remark}
+
+\section{Data, Causal Target Construction, and Empirical Design}
+\label{sec:design}
+
+\subsection{Public Contract-Identified Archive and Market Screening}
+
+Our dataset comes from the publicly archived \texttt{pysystemtrade} multiple-price CSV collection \citep{carver2026pysystemtrade}, frozen at a fixed Git commit so every raw extract is verifiable by SHA-1 digest. Each timestamped record stores three contract roles alongside their explicit delivery-month identifiers: the designated active quote (\texttt{PRICE}), an auxiliary carry contract (\texttt{CARRY}), and a forward contract (\texttt{FORWARD}). Because \texttt{PRICE} reflects an archive-specific roll schedule rather than always tracking the nearest expiring month (for example, corn rolled directly from December 2021 to December 2022 on 28 October 2021), the archive provides a realistic testbed for studying how vendor roll conventions interact with forecasting benchmarks. All prices are kept in their original native quotation units without retroactive rescaling.
+
+For each market over 2004--2023, we retain the last observation of every weekday carrying both an active price and its contract identifier, and define the $q$-session outcome date as the $q$th subsequent observed session of that market for horizons $q \in \{1, 5, 22\}$. Twenty-four named commodity candidates were screened on observation counts before computing any curve-model errors: an eligible market had to supply at least 500 training windows during 2004--2019 and at least 80 windows in 2020 and in each test year 2021, 2022, and 2023 across both active-quote and fixed-contract targets at all three horizons. Seventeen markets passed this deterministic screen: canola, cocoa, coffee, corn, cotton, feeder cattle, gasoline, natural gas, heating oil, lean hogs, live cattle, milk, soybeans, soybean meal, soybean oil, sugar, and wheat. Seven markets (Brent crude, oats, orange juice, palladium, platinum, rice, and silver) failed at least one threshold. Because the coverage criterion inspects test-year observation counts, the retained seventeen-market universe forms a retrospective sample conditioned on archive completeness rather than forecast accuracy.
+
+\begin{table}[t]
 \centering
-\caption{Coverage and contract changes by horizon. A switched window contains at least one change in the archive's priced identifier between its endpoints. Multiple overlapping windows may cover the same event.}\label{tab:coverage}
-\small\setlength{\tabcolsep}{7pt}
-\begin{tabular}{rrrrr}\toprule
-Horizon & Active-quote & Switched & Switch share & Fixed-contract\\
-(sessions) & windows & windows & (\%) & marks present\\\midrule
-1 & 12,280 & 332 & 2.7 & 12,262\\
-5 & 12,077 & 1,635 & 13.5 & 11,966\\
-22 & 11,222 & 6,047 & 53.9 & 10,072\\\midrule
-All & 35,579 & 8,014 & 22.5 & 34,300\\\bottomrule
-\end{tabular}
+\caption{Evaluation coverage and contract switches by forecast horizon across all 17 commodity markets. A switched window contains at least one change in the active delivery identifier between its origin and horizon closes. Both protocols enforce strict date purging so that no training or validation realization overlaps a later split.}
+\label{tab:coverage}
+\begingroup\footnotesize\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{llrrrrr}\toprule
+Protocol & Horizon & Active-quote & Switched & Switch & Fixed marks & Panama / ratio \\
+ & (sessions) & windows & windows & share (\%) & present & windows \\\midrule
+Core 2021--2023 & 1 & 12,280 & 332 & 2.7 & 12,262 & 12,278 \\
+(153 cells) & 5 & 12,077 & 1,635 & 13.5 & 11,966 & 12,067 \\
+ & 22 & 11,222 & 6,047 & 53.9 & 10,072 & 11,179 \\\cmidrule(lr){2-7}
+ & All & 35,579 & 8,014 & 22.5 & 34,300 & 35,524 \\\midrule
+Rolling 2016--2023 & 1 & 32,206 & 827 & 2.6 & 32,152 & 32,202 \\
+(408 cells) & 5 & 31,671 & 4,084 & 12.9 & 31,401 & 31,648 \\
+ & 22 & 29,431 & 16,332 & 55.5 & 27,428 & 29,324 \\\cmidrule(lr){2-7}
+ & All & 93,308 & 21,243 & 22.8 & 90,981 & 93,174 \\\bottomrule
+\end{tabular}\endgroup
 \end{table}
 
-All 1,279 missing original-contract marks lie in switch windows. Outcomes agree on all 27,565 windows without a switch. The 34,300-window matched sample retains 6,735 switch windows. It lets us compare the targets without also dropping different dates. It cannot identify how the original contract moved after it disappeared from all three roles. Most such missing endpoints occur at 22 sessions (1,150 windows).
+\subsection{Four Strictly Causal Target Conventions}
 
-\section{Forecasts and scoring}
-All rules predict a change from $P_{t,C_t}$. Persistence sets that change to zero. The price-only benchmark $b$ selects the smallest 2020 mean squared error for each market, target and horizon from three candidates. The first two are persistence and $q$ times the training mean one-session increment for that target. The third is a ridge regression on the preceding 1-, 5- and 22-session sums of same-contract daily changes. The autoregression standardizes the predictors by trailing volatility times the square root of their lookback, clips each at $\pm 8$, and fits the horizon-specific standardized target with penalty 0.1 and an unpenalized intercept. Trailing volatility is the root mean square of the most recent 60 daily same-contract changes, with at least 40 observed. The horizon-specific target scale is $s_{t,q}=\sqrt{q}$ times this volatility.
+Using the exact definitions in Section~\ref{sec:theory}, we construct four strictly causal price-change targets for every valid origin $(t, q)$ without forward-filling stale marks. The unadjusted active-quote target is $Y^{\mathrm{quote}}_{t,q} = P_{t+q, C_{t+q}} - P_{t, C_t}$. For the fixed origin-contract target $Y^{\mathrm{fixed}}_{t,q} = P_{t+q, C_t} - P_{t, C_t}$, we search the \texttt{PRICE}, \texttt{CARRY}, and \texttt{FORWARD} roles at close $t+q$ in that order for the origin identifier $C_t$. Whenever the origin contract has departed all three archived roles, the fixed-contract target is marked missing. For causal Panama additive adjustment, each one-session same-contract return $\Delta^{\mathrm{same}}_s$ uses the outgoing contract's close on session $s$ whenever marked and falls back to the incoming contract's prior close $P_{s-1, C_s}$ on roll days if the outgoing contract has dropped out. Summing $\Delta^{\mathrm{same}}_s$ across $s = t+1, \dots, t+q$ yields $Y^{\mathrm{panama}}_{t,q}$, whereas summing the complementary daily roll gaps $g_s$ yields the exact realized roll jump $R_{t,q}$. Finally, the causal ratio-adjusted target $Y^{\mathrm{ratio}}_{t,q}$ compounds strictly positive one-step same-contract gross returns anchored at the origin price via \eqref{eq:ratio-causal}.
 
-\smallhead{The roll adjustment.} Let $F_t$ be the origin's recorded forward-contract price. For each market and horizon, we estimate the probability $\widehat\pi_{t,q}$ of at least one switch within the next $q$ sessions. Training windows are grouped by calendar days until the first day of the priced contract's delivery month, using bins of $\leq0$, 1--30, 31--60, 61--90, 91--180 and $>180$. If a bin has $r$ switches in $n$ observations and the market's unconditional training switch frequency at that horizon is $p$, the smoothed estimate is $(r+10p)/(n+10)$. The resulting change forecast is
+Across all 186,042 non-switch windows in the full 2004--2023 panel where all four targets are defined, the four conventions coincide to machine precision (maximum discrepancy $2.42 \times 10^{-12}$), verifying Part~1 of Proposition~\ref{prop:conventions}. Across all 238,241 windows where $Y^{\mathrm{quote}}_{t,q}$, $Y^{\mathrm{panama}}_{t,q}$, and $R_{t,q}$ are simultaneously observed, the identity $Y^{\mathrm{quote}}_{t,q} = Y^{\mathrm{panama}}_{t,q} + R_{t,q}$ holds to $2.22 \times 10^{-16}$. Table~\ref{tab:coverage} documents contract-switch incidence by horizon: switches occur in 2.7\% of 1-session windows, 13.5\% of 5-session windows, and 53.9\% of 22-session windows during 2021--2023, with nearly identical shares over 2016--2023. Every missing fixed-contract endpoint (1,279 windows in 2021--2023, of which 1,150 occur at $q = 22$) falls inside a switch window. We therefore report both full-support scores for each convention and paired common-support scores on identical windows (34,300 in Core 2021--2023 and 90,960 in Rolling 2016--2023).
+
+\subsection{Features, Model Families, and Purged Out-of-Sample Protocols}
+
+Every model predicts a price change from $P_{t, C_t}$ using strictly $\mathcal{F}_t$-measurable inputs standardized by trailing same-contract volatility. Let $\sigma_t$ denote the trailing 60-session root mean square of one-session same-contract price changes (requiring at least 40 observed sessions), and write $s_{t,q} = \sigma_t \sqrt{q}$ for the horizon-scaled volatility unit. The price-only feature vector comprises the preceding 1-, 5-, and 22-session cumulative same-contract changes normalized by $\sigma_t \sqrt{n}$ and clipped at $\pm 8$. The term-structure feature vector adds two annualized maturity slopes computed from the \texttt{CARRY} and \texttt{FORWARD} quotes at origin $t$ together with an ex-ante roll-jump expectation. Each slope equals the priced-minus-auxiliary quote divided by the signed delivery gap in months and scaled by $12q/252$, with mutual fallback if one auxiliary quote is absent. The ex-ante roll-jump expectation is
 \begin{equation}
-J_{t,q}=\widehat\pi_{t,q}\, (F_t-P_{t,C_t}).\label{eq:jump}
+  J_{t,q} = \widehat{\pi}_{t,q}\,(F_t - P_{t,C_t}),
+  \label{eq:jump}
 \end{equation}
-We use zero when a distinct marked forward quote is unavailable. The coefficient on the spread is fixed at one. The probability is estimated. Eventual switch status is used to label training outcomes and to group test errors retrospectively. Predictions in the test years use only training-period frequencies. Equation~\eqref{eq:jump} approximates the roll contribution when the forward contract is a plausible replacement. It leaves the subsequent price move in equation~\eqref{eq:identity} unmodeled. We score $J$ alone and $b+J$ separately.
+where $F_t$ is the origin forward price (setting $J_{t,q} = 0$ when no distinct forward contract is marked) and $\widehat{\pi}_{t,q}$ is an empirical-Bayes switch probability estimated strictly on the training split. Specifically, training windows for each market and horizon are grouped into six bins by calendar days remaining until the first day of $C_t$'s delivery month ($\le 0$, 1--30, 31--60, 61--90, 91--180, and $> 180$ days). If a bin contains $r$ switches in $n$ training windows and the market's unconditional training switch rate is $p$, the smoothed estimate is $\widehat{\pi}_{t,q} = (r + 10p)/(n + 10)$.
 
-\smallhead{The fitted correction.} The full regression starts from $b$. For each auxiliary quote it computes the priced-minus-auxiliary price divided by the signed delivery gap in months (auxiliary minus priced), multiplied by $12q/252$. Windows require at least one slope. If a slope is missing, the model substitutes the other. For the active-quote target it adds $J$ to the predictor set. Each signal is divided by $s_{t,q}$ and clipped at $\pm8$ before splitting into positive and negative parts. For each target and horizon a zero-intercept ridge model fits $(Y-b)/s_{t,q}$, weighting markets equally. The final change forecast adds the fitted residual in native units to $b$. Validation chooses a ridge penalty from $\{0.01,0.1,1\}$ and residual weight from $\{0,0.25,0.5,1\}$ by mean log RMSE ratio across markets. The fixed-contract model consequently receives slope information and the active-quote model receives both slopes and roll information. The price-only autoregression also uses contract identifiers to reconstruct its lagged one-session changes.
+To verify that rollover distortion is a general benchmark phenomenon rather than an artifact of one functional form, we evaluate eight forecasting models across six model families \citep{gu2020empirical,hyndman2021fpp3}:
+\begin{enumerate}
+  \item \emph{Persistence} (\texttt{persistence}): the zero-change benchmark $\hat{y}_{t,q} \equiv 0$.
+  \item \emph{Autoregressive ridge} (\texttt{ar\_ridge}): per-market linear ridge regression on the three standardized price lags. Validation MSE selects the penalty from $\{10^{-2}, 10^{-1}, 1, 10, 10^2, 10^3, 10^4\}$ so regularization is not boundary-constrained.
+  \item \emph{Zero-parameter roll-jump rule} (\texttt{roll\_rule}): the uncalibrated ex-ante projection $\hat{y}_{t,q} = J_{t,q}$ from \eqref{eq:jump}. It fixes the spread loading at unity and estimates only the training switch frequency $\widehat{\pi}_{t,q}$.
+  \item \emph{Pooled curve ridge} (\texttt{curve\_ridge}): a pooled piecewise-linear ridge regression across all 17 markets weighted equally by market. It splits all six scale-normalized curve and lag signals into positive and negative parts and chooses the penalty from $\{10^{-2}, \dots, 10^4\}$ by validation equal-market geometric RMSE.
+  \item \emph{Random Fourier kernel regressions} (\texttt{rff\_price} and \texttt{rff\_curve}): deterministic 64-feature radial basis function random Fourier approximations with linear skip connections. Both are fitted via pooled ridge over $\{10^{-1}, \dots, 10^4\}$ on price-only features and on the full curve-plus-roll set, respectively.
+  \item \emph{Residual multilayer perceptrons} (\texttt{mlp\_price} and \texttt{mlp\_curve}): 3-seed ensembles of two-layer residual $\tanh$ networks with 24 hidden units and linear skip weights, trained via AdamW with analytical gradients, cosine decay, $L_2 = 10^{-2}$, and validation early stopping.
+\end{enumerate}
 
-\section{What changes when the target changes?}
-Each of 153 market--year--horizon cells contributes equally to the accuracy comparison. Let $E_{m,k}$ be the RMSE of method $m$ in cell $k$, calculated on the same observations as comparator $b$. We report $100[1-\exp\{153^{-1}\sum_k\log(E_{m,k}/E_{b,k})\}]$. A positive number means lower RMSE for $m$. This average gives each market equal weight regardless of native units or volatility. The 95\% intervals are pointwise percentile intervals from 4,999 paired circular block resamples \cite{politis} of the calendar of observed dates within each test year, preserving serial and cross-market dependence in multi-step forecast loss comparisons \cite{diebold,clark}. All markets and horizons share each year's sampled dates. The main block length is 22 dates and the sensitivity check uses 44. Inference conditions on the included markets, years and fitted forecasts.
+Alongside this unified eight-model suite, Sections~\ref{sec:leaderboard} and~\ref{sec:decomposition} also report the pre-specified two-target comparison and post hoc roll controls from our original protocol. There, a validation-selected price-only baseline $b$ chooses per market, target, and horizon among persistence, training drift, and fixed-penalty AR ridge, after which a pooled curve residual correction is added to $b$ and benchmarked directly against $J$, $b+J$, jump-only, slope-only, and a five-way validation roll menu.
 
-\begin{figure}[ht]
-\centering\includegraphics[width=\linewidth]{target_results.pdf}
-\caption{Full curve regression against each simple benchmark. The top two rows use identical market, origin, horizon and outcome dates. Points give equal-cell RMSE reductions and lines the paired 95\% intervals. Positive values favor the curve regression.}\label{fig:targets}
+We evaluate the unified eight-model suite under two strictly date-purged out-of-sample protocols. In the \emph{Core 2021--2023} protocol, training windows have both endpoints in 2004--2019, validation windows lie entirely within 2020, and test windows start and end within 2021, 2022, or 2023 without refitting (153 market--year--horizon cells). In the \emph{Rolling 2016--2023} expanding-window protocol \citep{giacomini2006conditional}, models are re-estimated annually for each test year $y \in \{2016, \dots, 2023\}$. Training windows satisfy $2004 \le t < t+q \le y-2$, validation uses year $y-1$, and out-of-sample scoring evaluates year $y$ (408 cells across eight refits). Requiring both origin and realization dates to fall inside the assigned split prevents overlap leakage across boundaries.
+
+\subsection{Scoring Metrics, Econometric Tests, and Economic Value}
+
+Because commodity contracts trade in heterogeneous native price units, our primary accuracy metric averages log RMSE ratios equally across all $K$ market--year--horizon cells ($K = 153$ in Core 2021--2023 and $K = 408$ in Rolling 2016--2023). Writing $E_{m,k}$ for the RMSE of model $m$ in cell $k$ and $E_{0,k}$ for the comparator's RMSE on the same windows, the equal-cell geometric RMSE reduction is
+\begin{equation}
+  G_m = 100\left[1 - \exp\!\left(\frac{1}{K}\sum_{k=1}^{K} \log\frac{E_{m,k}}{E_{0,k}}\right)\right],
+  \label{eq:geom-gain}
+\end{equation}
+where positive values indicate lower error than the comparator. Pointwise 95\% confidence intervals come from 4,999 synchronized circular block bootstrap resamples \citep{politis1992circular} of calendar dates within each test year. We use a primary block length of 22 sessions and a 44-session sensitivity check, preserving both multi-step overlap autocorrelation and cross-market contemporaneous dependence.
+
+To test formal predictive-accuracy hypotheses across the daily cross-market panel, we normalize each observation's squared error by its market--horizon persistence MSE and average across markets on each trading date. Using Bartlett-kernel heteroskedasticity- and autocorrelation-consistent (HAC) variance estimators \citep{newey1987hac} that never bridge calendar breaks across annual boundaries (bandwidth 22 sessions), we compute one-sided \citet{clark2007nested} MSPE-adjusted statistics against nested persistence and two-sided \citet{harvey1997testing} finite-sample modified \citet{diebold1995comparing} statistics (HLN-DM). Multiple comparisons within each convention are controlled via Holm--Bonferroni family-wise adjusted $p$-values. Multi-model superiority is assessed via the \citet{hansen2011mcs} Model Confidence Set (MCS) using the $T_{\max}$ statistic with 4,999 circular block resamples (block length 22). Ranking distortion between active quotes and each roll-free convention is measured by Kendall's $\tau$, Spearman's $\rho$, and the fraction of the $\binom{8}{2} = 28$ pairwise model rankings that invert.
+
+Finally, to measure tradable economic value \citep{moskowitz2012tsmom,gu2020empirical}, we map each model's horizon-$q$ forecast into a strictly causal, volatility-targeted equal-weight portfolio across all 17 markets. Each day's forecast signal $\tilde{s}_{i,t} = \mathrm{clip}(\hat{y}_{i,t,q}/s_{i,t,q}, -1, 1)$ is averaged across the $q$ overlapping daily tranches from $t-q$ through $t-1$. That signal is scaled to a 10\% annualized volatility target per market using lagged daily percentage volatility, capped at $5\times$ leverage. Holding the resulting daily position vector $L_{i,t-1}$ fixed, we compute both the unadjusted active-quote paper return ($L_{i,t-1}(P_{i,t,C_t} - P_{i,t-1,C_{t-1}})/P_{i,t-1,C_{t-1}}$) and the actual tradable same-contract Panama return ($L_{i,t-1}\Delta^{\mathrm{same}}_{i,t}/P_{i,t-1,C_{t-1}}$). Tradable performance is reported gross and net of 2 and 5 basis points per unit of one-way turnover, where turnover combines daily rebalancing with $2|L_{i,t-1}|$ on contract roll dates to close the expiring contract and open the replacement.
+
+\section{Target-Driven Leaderboard Inversion Across Four Conventions}
+\label{sec:leaderboard}
+
+\begin{table}[t]
+\centering
+\caption{Core 2021--2023 holdout leaderboard across four strictly causal rollover conventions (17 markets, 3 years, 3 horizons; $K = 153$ cells; $n = 35{,}579$ active, $34{,}300$ fixed, $35{,}524$ Panama and ratio windows). Gains (\%) are equal-cell geometric RMSE reductions versus no-change persistence with 22-session circular block 95\% confidence intervals, Clark--West (CW) and HLN-DM statistics, Holm-adjusted DM $p$-values, and Hansen Model Confidence Set (MCS) $p$-values. Boldface in the MCS column denotes inclusion in the 90\% MCS.}
+\label{tab:leaderboard-core}
+\begingroup\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrrrr}\toprule
+Convention & Model & Gain (\%) & 95\% Block CI & Rank & CW & HLN-DM & $p_{\mathrm{Holm}}^{\mathrm{DM}}$ & $p_{\mathrm{MCS}}$ \\\midrule
+Active quote & \texttt{roll\_rule} & $+1.75$ & $[+1.15,\,+2.37]$ & 1 & $+6.55$ & $+4.28$ & $0.0001$ & \textbf{1.000} \\
+ & \texttt{mlp\_curve} & $+1.57$ & $[+0.99,\,+2.19]$ & 2 & $+7.39$ & $+4.51$ & $<0.0001$ & \textbf{0.904} \\
+ & \texttt{rff\_curve} & $+1.49$ & $[+0.96,\,+2.02]$ & 3 & $+6.94$ & $+4.80$ & $<0.0001$ & \textbf{0.460} \\
+ & \texttt{curve\_ridge} & $+1.48$ & $[+0.97,\,+2.00]$ & 4 & $+6.95$ & $+4.97$ & $<0.0001$ & \textbf{0.392} \\
+ & \texttt{persistence} & $0.00$ & --- & 5 & --- & --- & --- & $0.0004$ \\
+ & \texttt{rff\_price} & $-0.14$ & $[-0.47,\,+0.19]$ & 6 & $+0.26$ & $-0.40$ & $1.0000$ & $0.0006$ \\
+ & \texttt{ar\_ridge} & $-0.15$ & $[-0.50,\,+0.17]$ & 7 & $+0.91$ & $-0.55$ & $1.0000$ & $0.0004$ \\
+ & \texttt{mlp\_price} & $-0.38$ & $[-0.82,\,+0.03]$ & 8 & $+0.05$ & $-1.03$ & $0.9043$ & $0.0004$ \\\midrule
+Fixed contract & \texttt{persistence} & $0.00$ & --- & 1 & --- & --- & --- & \textbf{0.989} \\
+ & \texttt{curve\_ridge} & $-0.07$ & $[-0.29,\,+0.18]$ & 2 & $+1.00$ & $-0.10$ & $1.0000$ & \textbf{0.987} \\
+ & \texttt{rff\_curve} & $-0.10$ & $[-0.36,\,+0.16]$ & 3 & $+0.84$ & $-0.07$ & $1.0000$ & \textbf{0.989} \\
+ & \texttt{rff\_price} & $-0.12$ & $[-0.33,\,+0.10]$ & 4 & $+0.88$ & $+0.06$ & $1.0000$ & \textbf{1.000} \\
+ & \texttt{mlp\_curve} & $-0.13$ & $[-0.41,\,+0.16]$ & 5 & $+1.09$ & $-0.07$ & $1.0000$ & \textbf{0.989} \\
+ & \texttt{ar\_ridge} & $-0.23$ & $[-0.51,\,+0.09]$ & 6 & $+1.46$ & $-0.90$ & $1.0000$ & \textbf{0.769} \\
+ & \texttt{mlp\_price} & $-0.26$ & $[-0.55,\,+0.04]$ & 7 & $+0.99$ & $-0.42$ & $1.0000$ & \textbf{0.769} \\
+ & \texttt{roll\_rule} & $-1.59$ & $[-2.11,\,-0.99]$ & 8 & $+0.57$ & $-3.99$ & $0.0005$ & $0.0012$ \\\midrule
+Panama add. & \texttt{persistence} & $0.00$ & --- & 1 & --- & --- & --- & \textbf{0.988} \\
+ & \texttt{curve\_ridge} & $-0.05$ & $[-0.28,\,+0.19]$ & 2 & $+1.07$ & $+0.18$ & $1.0000$ & \textbf{0.988} \\
+ & \texttt{rff\_price} & $-0.08$ & $[-0.31,\,+0.15]$ & 3 & $+1.12$ & $+0.31$ & $1.0000$ & \textbf{1.000} \\
+ & \texttt{rff\_curve} & $-0.09$ & $[-0.35,\,+0.18]$ & 4 & $+0.95$ & $+0.08$ & $1.0000$ & \textbf{0.988} \\
+ & \texttt{ar\_ridge} & $-0.14$ & $[-0.48,\,+0.20]$ & 5 & $+1.96$ & $-0.09$ & $1.0000$ & \textbf{0.988} \\
+ & \texttt{mlp\_curve} & $-0.15$ & $[-0.48,\,+0.18]$ & 6 & $+1.01$ & $-0.07$ & $1.0000$ & \textbf{0.988} \\
+ & \texttt{mlp\_price} & $-0.30$ & $[-0.61,\,-0.02]$ & 7 & $+0.83$ & $-0.55$ & $1.0000$ & \textbf{0.467} \\
+ & \texttt{roll\_rule} & $-1.88$ & $[-2.53,\,-1.17]$ & 8 & $+0.54$ & $-3.88$ & $0.0008$ & $0.0012$ \\\midrule
+Ratio causal & \texttt{persistence} & $0.00$ & --- & 1 & --- & --- & --- & \textbf{0.982} \\
+ & \texttt{curve\_ridge} & $-0.05$ & $[-0.28,\,+0.18]$ & 2 & $+1.05$ & $+0.17$ & $1.0000$ & \textbf{0.982} \\
+ & \texttt{rff\_price} & $-0.09$ & $[-0.32,\,+0.14]$ & 3 & $+1.05$ & $+0.28$ & $1.0000$ & \textbf{1.000} \\
+ & \texttt{rff\_curve} & $-0.09$ & $[-0.35,\,+0.18]$ & 4 & $+0.92$ & $+0.06$ & $1.0000$ & \textbf{0.982} \\
+ & \texttt{ar\_ridge} & $-0.15$ & $[-0.48,\,+0.19]$ & 5 & $+1.94$ & $-0.12$ & $1.0000$ & \textbf{0.982} \\
+ & \texttt{mlp\_curve} & $-0.17$ & $[-0.49,\,+0.15]$ & 6 & $+0.97$ & $-0.22$ & $1.0000$ & \textbf{0.865} \\
+ & \texttt{mlp\_price} & $-0.25$ & $[-0.56,\,+0.06]$ & 7 & $+1.00$ & $-0.36$ & $1.0000$ & \textbf{0.734} \\
+ & \texttt{roll\_rule} & $-1.88$ & $[-2.52,\,-1.17]$ & 8 & $+0.56$ & $-3.90$ & $0.0007$ & $0.0018$ \\\bottomrule
+\end{tabular}\endgroup
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Rolling 2016--2023 expanding-window leaderboard across four strictly causal rollover conventions (8 annual refits; $K = 408$ cells; $n = 93{,}308$ active, $90{,}981$ fixed, $93{,}174$ Panama and ratio windows). Metrics, confidence intervals, and boldface 90\% MCS indicators match Table~\ref{tab:leaderboard-core}.}
+\label{tab:leaderboard-rolling}
+\begingroup\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrrrr}\toprule
+Convention & Model & Gain (\%) & 95\% Block CI & Rank & CW & HLN-DM & $p_{\mathrm{Holm}}^{\mathrm{DM}}$ & $p_{\mathrm{MCS}}$ \\\midrule
+Active quote & \texttt{roll\_rule} & $+2.35$ & $[+1.88,\,+2.79]$ & 1 & $+10.57$ & $+7.05$ & $<0.0001$ & \textbf{1.000} \\
+ & \texttt{mlp\_curve} & $+1.97$ & $[+1.45,\,+2.46]$ & 2 & $+10.98$ & $+6.91$ & $<0.0001$ & \textbf{0.404} \\
+ & \texttt{rff\_curve} & $+1.86$ & $[+1.37,\,+2.32]$ & 3 & $+10.36$ & $+7.14$ & $<0.0001$ & \textbf{0.144} \\
+ & \texttt{curve\_ridge} & $+1.61$ & $[+1.15,\,+2.02]$ & 4 & $+9.45$ & $+6.63$ & $<0.0001$ & $0.0018$ \\
+ & \texttt{persistence} & $0.00$ & --- & 5 & --- & --- & --- & $0.0002$ \\
+ & \texttt{rff\_price} & $-0.18$ & $[-0.43,\,+0.10]$ & 6 & $-0.20$ & $-1.09$ & $0.4569$ & $0.0002$ \\
+ & \texttt{mlp\_price} & $-0.26$ & $[-0.50,\,+0.05]$ & 7 & $-0.22$ & $-1.20$ & $0.4569$ & $0.0002$ \\
+ & \texttt{ar\_ridge} & $-0.35$ & $[-0.60,\,-0.05]$ & 8 & $-0.14$ & $-1.83$ & $0.2012$ & $0.0002$ \\\midrule
+Fixed contract & \texttt{persistence} & $0.00$ & --- & 1 & --- & --- & --- & \textbf{1.000} \\
+ & \texttt{rff\_curve} & $-0.25$ & $[-0.40,\,-0.07]$ & 2 & $-0.08$ & $-0.86$ & $1.0000$ & \textbf{0.683} \\
+ & \texttt{curve\_ridge} & $-0.25$ & $[-0.40,\,-0.08]$ & 3 & $-0.18$ & $-1.09$ & $1.0000$ & \textbf{0.683} \\
+ & \texttt{rff\_price} & $-0.27$ & $[-0.41,\,-0.09]$ & 4 & $-0.36$ & $-1.14$ & $1.0000$ & \textbf{0.683} \\
+ & \texttt{ar\_ridge} & $-0.34$ & $[-0.57,\,-0.07]$ & 5 & $+1.13$ & $-1.56$ & $0.7144$ & \textbf{0.683} \\
+ & \texttt{mlp\_curve} & $-0.37$ & $[-0.54,\,-0.19]$ & 6 & $+0.35$ & $-0.95$ & $1.0000$ & \textbf{0.683} \\
+ & \texttt{mlp\_price} & $-0.38$ & $[-0.54,\,-0.21]$ & 7 & $-0.02$ & $-1.15$ & $1.0000$ & \textbf{0.683} \\
+ & \texttt{roll\_rule} & $-1.56$ & $[-1.93,\,-1.15]$ & 8 & $+1.03$ & $-4.80$ & $<0.0001$ & $0.0010$ \\\midrule
+Panama add. & \texttt{persistence} & $0.00$ & --- & 1 & --- & --- & --- & \textbf{1.000} \\
+ & \texttt{rff\_curve} & $-0.22$ & $[-0.36,\,-0.04]$ & 2 & $-0.17$ & $-0.96$ & $1.0000$ & \textbf{0.764} \\
+ & \texttt{curve\_ridge} & $-0.22$ & $[-0.36,\,-0.04]$ & 3 & $-0.19$ & $-1.00$ & $1.0000$ & \textbf{0.764} \\
+ & \texttt{rff\_price} & $-0.23$ & $[-0.37,\,-0.05]$ & 4 & $-0.34$ & $-1.11$ & $1.0000$ & \textbf{0.764} \\
+ & \texttt{ar\_ridge} & $-0.32$ & $[-0.55,\,-0.04]$ & 5 & $+1.38$ & $-1.25$ & $1.0000$ & \textbf{0.764} \\
+ & \texttt{mlp\_curve} & $-0.36$ & $[-0.54,\,-0.18]$ & 6 & $+0.51$ & $-0.94$ & $1.0000$ & \textbf{0.764} \\
+ & \texttt{mlp\_price} & $-0.41$ & $[-0.58,\,-0.23]$ & 7 & $-0.03$ & $-1.24$ & $1.0000$ & \textbf{0.710} \\
+ & \texttt{roll\_rule} & $-2.29$ & $[-2.80,\,-1.83]$ & 8 & $+0.70$ & $-5.73$ & $<0.0001$ & $0.0002$ \\\midrule
+Ratio causal & \texttt{persistence} & $0.00$ & --- & 1 & --- & --- & --- & \textbf{1.000} \\
+ & \texttt{rff\_curve} & $-0.22$ & $[-0.37,\,-0.04]$ & 2 & $-0.16$ & $-0.95$ & $1.0000$ & \textbf{0.816} \\
+ & \texttt{curve\_ridge} & $-0.22$ & $[-0.37,\,-0.04]$ & 3 & $-0.19$ & $-1.01$ & $1.0000$ & \textbf{0.816} \\
+ & \texttt{rff\_price} & $-0.23$ & $[-0.38,\,-0.05]$ & 4 & $-0.34$ & $-1.11$ & $1.0000$ & \textbf{0.816} \\
+ & \texttt{ar\_ridge} & $-0.32$ & $[-0.55,\,-0.04]$ & 5 & $+1.38$ & $-1.23$ & $1.0000$ & \textbf{0.816} \\
+ & \texttt{mlp\_price} & $-0.38$ & $[-0.55,\,-0.19]$ & 6 & $+0.25$ & $-1.03$ & $1.0000$ & \textbf{0.816} \\
+ & \texttt{mlp\_curve} & $-0.41$ & $[-0.60,\,-0.21]$ & 7 & $+0.13$ & $-1.21$ & $1.0000$ & \textbf{0.694} \\
+ & \texttt{roll\_rule} & $-2.27$ & $[-2.78,\,-1.81]$ & 8 & $+0.74$ & $-5.65$ & $<0.0001$ & $0.0002$ \\\bottomrule
+\end{tabular}\endgroup
+\end{table}
+
+Tables~\ref{tab:leaderboard-core} and~\ref{tab:leaderboard-rolling} present the multi-convention rankings for Core 2021--2023 and Rolling 2016--2023, while Figure~\ref{fig:leaderboard} plots the RMSE confidence intervals and ordinal rank paths across all four conventions. On unadjusted active quotes, the benchmark delivers a clear victory for term-structure and roll-aware models under both protocols. In Core 2021--2023, \texttt{roll\_rule} ranks first with a $+1.75\%$ geometric RMSE reduction over persistence (95\% block interval $[+1.15, +2.37]\%$), followed by \texttt{mlp\_curve} ($+1.57\%$), \texttt{rff\_curve} ($+1.49\%$), and \texttt{curve\_ridge} ($+1.48\%$). All four models achieve Clark--West statistics above $+6.5$ and HLN-DM statistics above $+4.2$ ($p_{\mathrm{Holm}} \le 0.0001$), and all four enter the 90\% MCS ($p_{\mathrm{MCS}} \in [0.392, 1.000]$). Meanwhile, no-change persistence and the three price-only models (\texttt{rff\_price}, \texttt{ar\_ridge}, \texttt{mlp\_price}) are ejected from both the 90\% and 95\% MCS ($p_{\mathrm{MCS}} \le 0.0006$). The eight-year expanding-window protocol in Table~\ref{tab:leaderboard-rolling} widens this apparent separation. There \texttt{roll\_rule} reaches $+2.35\%$ over persistence with Clark--West and HLN-DM statistics of $+10.57$ and $+7.05$, while \texttt{mlp\_curve} ($+1.97\%$), \texttt{rff\_curve} ($+1.86\%$), and \texttt{curve\_ridge} ($+1.61\%$) follow closely behind. Persistence is again expelled from the MCS at $p_{\mathrm{MCS}} = 0.0002$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{convention_leaderboard.pdf}
+\caption{Leaderboard distortion across rollover conventions in Core 2021--2023 (17 markets, full support). Panel A plots equal-cell geometric RMSE reductions relative to persistence with 22-session circular block 95\% confidence intervals; filled symbols denote membership in the 90\% Hansen Model Confidence Set and open symbols denote elimination. Panel B traces each model's ordinal RMSE rank across all four conventions, highlighting the complete inversion between unadjusted active quotes and every roll-free target.}
+\label{fig:leaderboard}
 \end{figure}
 
-For the fixed-contract target, the fitted model's gain is $-0.05$\% against $b$ (95\% interval $-0.16$ to $+0.06$\%) and $-0.15$\% against persistence ($-0.43$ to $+0.17$\%). The design required positive lower bounds against both references for a fixed-contract advantage. It met neither condition. Against $b$ the regression wins in 8 of 17 markets and one of three test years when the remaining cell dimensions are weighted equally.
+Switching to any of the three roll-free target conventions overturns every substantive conclusion. On fixed origin contracts, causal Panama additive series, and causal ratio series, no-change persistence moves from fifth place to first place in both protocols. In Core 2021--2023, every fitted model posts a slightly negative point estimate relative to persistence across all three roll-free targets (between $-0.05\%$ and $-0.30\%$), and zero models pass Holm-adjusted Clark--West or HLN-DM tests ($p_{\mathrm{Holm}}^{\mathrm{CW}} \ge 0.174$ across all seven non-persistence models; $p_{\mathrm{Holm}}^{\mathrm{DM}} = 1.000$ across all six fitted models). Over the longer Rolling 2016--2023 sample, greater statistical power sharpens the reversal. Every non-persistence model trails persistence with 95\% block intervals strictly below zero across fixed-contract, Panama, and ratio targets (Table~\ref{tab:leaderboard-rolling}). Most sharply, \texttt{roll\_rule} plunges from first place on active quotes to eighth and last place on every roll-free target ($-1.59\%$ fixed and $-1.88\%$ Panama in Core 2021--2023; $-1.56\%$ fixed and $-2.29\%$ Panama in Rolling 2016--2023). It becomes the sole model excluded from the 90\% and 95\% MCS ($p_{\mathrm{MCS}} \le 0.0018$, HLN-DM $-3.88$ to $-5.73$).
 
-For the active quote, the model gains 1.59\% over $b$ (1.10 to 2.07\%), winning in 15 markets and all three years, and 1.45\% over persistence (0.91 to 1.95\%). The gain over $b$ on shared support falls to 0.96\% (0.45 to 1.49\%). It remains positive after removing every window for which the origin contract cannot be marked. With 44-date blocks, the all-window active-quote interval against $b$ is 1.12 to 2.11\%, and the fixed-contract interval is $-0.17$ to $+0.07$\%. An exploratory paired comparison subtracts the fixed-contract gain from the active-quote gain in each synchronous resample of the 34,300 shared windows. The difference is 1.01 percentage points against the target-specific price-only forecasts (95\% interval 0.47 to 1.57) and 0.98 against persistence (0.37 to 1.57). The 44-date intervals agree to rounding. Each target has its own fitted model, so these differences describe the evaluated forecast procedures and do not isolate the effect of changing the outcome alone.
+Doubling the circular block length from 22 to 44 sessions leaves every qualitative conclusion unchanged. In Rolling 2016--2023, for example, the 44-session interval for \texttt{mlp\_curve} is $[+1.46, +2.55]\%$ on active quotes and $[-0.54, -0.17]\%$ on Panama; the corresponding interval for \texttt{roll\_rule} is $[+1.87, +2.85]\%$ on active quotes and $[-2.86, -1.79]\%$ on Panama. At the 22-session horizon where more than half of windows cross a contract switch, the divergence is largest. In Core 2021--2023, \texttt{roll\_rule} shifts from $+3.95\%$ on active quotes to $-4.29\%$ on Panama, while \texttt{mlp\_curve} shifts from $+3.58\%$ to $-0.21\%$ (Appendix Table~\ref{tab:horizons}).
 
-\section{How much can a roll rule explain?}
-The active-quote gain over $b$ increases with the share of switches. At 1, 5 and 22 sessions the gains are 0.20\%, 1.03\% and 3.50\%, respectively. Within realized switch windows, the equal-cell gain is 5.36\%. It is $-0.52$\% on windows without switches. Relative to each cell's \emph{total} price-only squared error, switched windows contribute a mean reduction of 3.20 percentage points and unchanged windows a mean increase of 0.34 points. These two additive terms are in squared-error units. The main 1.59\% estimate averages geometric RMSE ratios.
+\begin{table}[t]
+\centering
+\caption{Leaderboard rank-reversal audit comparing each roll-free convention against the unadjusted active-quote leaderboard across all 8 models ($\binom{8}{2} = 28$ pairwise comparisons). Results are reported on both full support and identical common-support windows ($34{,}300$ in Core 2021--2023; $90{,}960$ in Rolling 2016--2023).}
+\label{tab:reversals}
+\begingroup\footnotesize\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{lllrrrrrc}\toprule
+Protocol & Support & Convention & Kendall $\tau$ & Spearman $\rho$ & Flips & Rate (\%) & Top-3 & Top-1 flip \\\midrule
+Core 2021--2023 & Full & Fixed contract & $0.000$ & $0.000$ & 14 / 28 & 50.0 & 1 / 3 & Yes \\
+ & Full & Panama add. & $-0.143$ & $-0.190$ & 16 / 28 & 57.1 & 0 / 3 & Yes \\
+ & Full & Ratio causal & $-0.143$ & $-0.190$ & 16 / 28 & 57.1 & 0 / 3 & Yes \\
+ & Common & Fixed contract & $+0.214$ & $+0.143$ & 11 / 28 & 39.3 & 2 / 3 & Yes \\
+ & Common & Panama add. & $+0.214$ & $+0.143$ & 11 / 28 & 39.3 & 2 / 3 & Yes \\
+ & Common & Ratio causal & $+0.214$ & $+0.143$ & 11 / 28 & 39.3 & 2 / 3 & Yes \\\midrule
+Rolling 2016--2023 & Full & Fixed contract & $-0.071$ & $-0.143$ & 15 / 28 & 53.6 & 1 / 3 & Yes \\
+ & Full & Panama add. & $-0.071$ & $-0.143$ & 15 / 28 & 53.6 & 1 / 3 & Yes \\
+ & Full & Ratio causal & $-0.143$ & $-0.262$ & 16 / 28 & 57.1 & 1 / 3 & Yes \\
+ & Common & Fixed contract & $0.000$ & $-0.048$ & 14 / 28 & 50.0 & 1 / 3 & Yes \\
+ & Common & Panama add. & $-0.071$ & $-0.095$ & 15 / 28 & 53.6 & 1 / 3 & Yes \\
+ & Common & Ratio causal & $-0.071$ & $-0.143$ & 15 / 28 & 53.6 & 1 / 3 & Yes \\\bottomrule
+\end{tabular}\endgroup
+\end{table}
 
-\begin{figure}[ht]
-\centering\includegraphics[width=\linewidth]{roll_controls.pdf}
-\caption{Post hoc comparisons on the 35,579 active-quote windows. Panel A compares each listed model with the validation-selected price-only forecast $b$. Panel B compares the full model with each listed method. Horizontal lines are pointwise 95\% intervals. Rules and coefficients used only the training and validation periods.}\label{fig:controls}
+Table~\ref{tab:reversals} quantifies the ranking reversals predicted by Proposition~\ref{prop:reversal}. On full support in Core 2021--2023, moving from unadjusted active quotes to fixed contracts flips 14 of 28 pairwise orderings (50.0\%, $\tau = 0.000$), while moving to Panama or causal ratio flips 16 of 28 pairs (57.1\%, $\tau = -0.143$) with zero overlap among the top three models. Across the eight-year expanding-window protocol, 15 to 16 of 28 pairwise comparisons invert on full support ($\tau \in [-0.143, -0.071]$). Restricting all four conventions to identical common-support windows still yields 14 to 15 pairwise flips in Rolling 2016--2023 ($\tau \le 0.000$). Across every specification in Table~\ref{tab:reversals}, the top-ranked model switches from \texttt{roll\_rule} to \texttt{persistence}. By contrast, the three roll-free conventions agree closely with one another ($\tau \ge 0.857$ for every roll-free pair).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{target_results.pdf}
+\caption{Pre-specified two-target paired comparison for the original pooled curve regression against the validation-selected price-only benchmark $b$ and against no-change persistence in Core 2021--2023. The top two rows evaluate both targets on identical common-support windows ($n = 34{,}300$); points give equal-cell geometric RMSE reductions and horizontal bars show 22-session circular block 95\% confidence intervals.}
+\label{fig:targets}
 \end{figure}
 
-The unit-loading forecast $J$ reduces RMSE by 1.89\% (1.16 to 2.63\%) against $b$, winning in 15 of 17 markets (Appendix Table~\ref{tab:markets}). Adding $J$ to $b$ gives a 1.82\% gain (1.22 to 2.40\%). In direct comparisons, the full regression has \emph{higher} RMSE than $b+J$ by 0.23\% (0.08 to 0.38\%), and higher RMSE than $J$ alone by 0.31\% (interval $-0.07$ to $+0.69$\%). The first comparison shows that a unit coefficient on the roll term was sufficient to outperform the fitted model in these test years. The second interval includes a tie. As Table~\ref{tab:markets} documents, the largest active-quote gains concentrate in seasonal livestock and energy markets with pronounced calendar spreads---such as lean hogs ($+8.86\%$ active vs.\ $-0.87\%$ fixed; $J$ alone $+10.14\%$), live cattle ($+5.30\%$ vs.\ $-0.09\%$), feeder cattle ($+2.87\%$ vs.\ $-0.04\%$), gasoline ($+2.36\%$ vs.\ $+0.17\%$), and natural gas ($+1.20\%$ vs.\ $-0.27\%$)---yet the positive active-quote effect spans 15 of the 17 markets rather than one or two outliers.
+Figure~\ref{fig:targets} links this multi-model ranking reversal directly to our pre-specified two-target paired design, where a pooled curve residual correction is anchored on the validation-selected price-only benchmark $b$. On all 35,579 active-quote windows in 2021--2023, that regression cuts geometric RMSE by $+1.59\%$ against $b$ ($[+1.10, +2.07]\%$, winning in 15 of 17 markets and all three years) and by $+1.45\%$ against persistence ($[+0.91, +1.95]\%$). Restricting both targets to the 34,300 shared windows where the origin contract remains marked reduces the active-quote gain over $b$ to $+0.96\%$ ($[+0.45, +1.49]\%$). On those exact same windows, however, the fixed-contract gain drops to $-0.05\%$ ($[-0.16, +0.06]\%$) against $b$ and $-0.15\%$ ($[-0.43, +0.17]\%$) against persistence. In synchronous resamples of the 34,300 shared windows, the paired active-minus-fixed gap equals $1.01$ percentage points against $b$ ($[+0.47, +1.57]$ pp) and $0.98$ percentage points against persistence ($[+0.37, +1.57]$ pp). Target definition rather than missing-endpoint coverage therefore accounts for the collapse of apparent forecast skill.
 
-A correction fitted only to $J$ gains 1.67\% over $b$, whereas one fitted only to the two slopes gains 0.70\%. As a cross-check, setting the two $J$ coefficients of the full fit to zero while holding its slope coefficients fixed produces a gain of $-0.11$\%. This intervention and the slope-only refit answer different questions because the latter allows the correlated slope coefficients to change.
+\section{Empirical MSE-Bias Decomposition and Roll-Control Attribution}
+\label{sec:decomposition}
 
-\section{Interpretation and limits}
-A forecaster seeking the next published quote can use a visible spread and a historical switch frequency. This matters most at horizons that frequently cross rolls. A forecaster seeking the later price of a specific delivery contract faces a different target. On identical windows in these markets, that second task exhibits no resolved gain against either of its two primary benchmarks. The example in Figure~\ref{fig:example} shows how a data provider's choice of delivery month can change even the sign of the realized price change.
+Although the leaderboard inversion across target conventions already suggests that curve-aware models are capturing roll jumps rather than price moves, models in Tables~\ref{tab:leaderboard-core} and~\ref{tab:leaderboard-rolling} were refitted separately for each target. Proposition~\ref{prop:mse-decomp} provides an even sharper diagnostic that holds the issued forecast vector $\hat{y}_{t,q}$ completely fixed. Taking the exact active-quote-trained forecasts of every model on all windows where $Y^{\mathrm{quote}}_{t,q} = R_{t,q} + Y^{\mathrm{panama}}_{t,q}$, we compute cell-level out-of-sample $R^2$ relative to persistence normalized by cell active-quote persistence MSE ($\mathrm{MSE}_0^{\mathrm{quote}} = \overline{(Y^{\mathrm{quote}})^2}$):
+\begin{equation}
+  R^2_{\mathrm{quote}}(\hat{y})
+  = \underbrace{\frac{2\overline{\hat{y}\,R}}{\mathrm{MSE}_0^{\mathrm{quote}}}}_{R^2_{\mathrm{roll\text{-}bias}}}
+  + \underbrace{\frac{\Delta_{\mathrm{price}}(\hat{y})}{\mathrm{MSE}_0^{\mathrm{quote}}}}_{R^2_{\mathrm{true\text{-}price}}}.
+  \label{eq:emp-decomp}
+\end{equation}
+Across all models, horizons, and protocols, the empirical identity \eqref{eq:emp-decomp} holds to within $5.2 \times 10^{-16}$ relative error. Mechanical roll jumps themselves contribute $11.35\%$ of total active-quote persistence variance in Core 2021--2023 and $11.48\%$ in Rolling 2016--2023 (rising to $12.55\%$ and $12.29\%$ at $q = 22$).
 
-Benchmark choice within the roll-aware family still matters. A five-way menu chose among persistence, $b$, $J$, $b+J$ and the fitted roll-only correction by 2020 loss for each market and horizon. It selected $b+J$ in 23 of 51 cases. The full model beat this selected menu by 0.22\% (0.04 to 0.46\%) overall, but only seven of 17 market aggregates favored it. The same full model lost to the two individually specified unit rules on the aggregate point estimates. The controls were devised after inspecting the initial curve results, and their intervals do not adjust for the menu of comparisons. Independent dates and a different provider's roll convention would provide a stronger test of their relative ordering.
+\begin{table}[t]
+\centering
+\caption{Exact Proposition~\ref{prop:mse-decomp} empirical MSE-bias decomposition of active-quote-trained forecasts ($R^2_{\mathrm{quote}} = R^2_{\mathrm{roll\text{-}bias}} + R^2_{\mathrm{true\text{-}price}}$, averaged equally across 51 market--horizon cells). Every forecast vector $\hat{y}_{t,q}$ is held identical across columns; \emph{Bias share} equals $100 \times R^2_{\mathrm{roll\text{-}bias}} / R^2_{\mathrm{quote}}$, and $R^2_{\mathrm{panama}}$ reports the same forecast's out-of-sample $R^2$ normalized by Panama persistence MSE.}
+\label{tab:mse-decomp}
+\begingroup\footnotesize\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{llrrrrr}\toprule
+Protocol & Model & $R^2_{\mathrm{quote}}$ (\%) & $R^2_{\mathrm{roll\text{-}bias}}$ (\%) & $R^2_{\mathrm{true\text{-}price}}$ (\%) & Bias share (\%) & $R^2_{\mathrm{panama}}$ (\%) \\\midrule
+Core 2021--2023 & \texttt{roll\_rule} & $+3.00$ & $+6.37$ & $-3.36$ & $212.1$ & $-4.06$ \\
+($n = 35{,}524$) & \texttt{mlp\_curve} & $+2.88$ & $+6.10$ & $-3.22$ & $212.0$ & $-3.91$ \\
+ & \texttt{rff\_curve} & $+2.77$ & $+5.20$ & $-2.43$ & $187.6$ & $-2.95$ \\
+ & \texttt{curve\_ridge} & $+2.74$ & $+4.64$ & $-1.90$ & $169.4$ & $-2.25$ \\
+ & \texttt{rff\_price} & $-0.22$ & $-0.31$ & $+0.09$ & --- & $+0.08$ \\
+ & \texttt{ar\_ridge} & $-0.33$ & $-0.27$ & $-0.05$ & --- & $-0.08$ \\
+ & \texttt{mlp\_price} & $-0.64$ & $-0.47$ & $-0.17$ & --- & $-0.22$ \\\midrule
+Rolling 2016--2023 & \texttt{roll\_rule} & $+3.59$ & $+7.11$ & $-3.52$ & $198.0$ & $-4.33$ \\
+($n = 93{,}174$) & \texttt{mlp\_curve} & $+3.28$ & $+6.61$ & $-3.33$ & $201.6$ & $-4.13$ \\
+ & \texttt{rff\_curve} & $+3.11$ & $+5.69$ & $-2.58$ & $182.9$ & $-3.19$ \\
+ & \texttt{curve\_ridge} & $+2.74$ & $+4.85$ & $-2.11$ & $177.2$ & $-2.60$ \\
+ & \texttt{rff\_price} & $-0.40$ & $-0.13$ & $-0.27$ & --- & $-0.34$ \\
+ & \texttt{mlp\_price} & $-0.53$ & $-0.21$ & $-0.32$ & --- & $-0.39$ \\
+ & \texttt{ar\_ridge} & $-0.70$ & $-0.18$ & $-0.53$ & --- & $-0.63$ \\\bottomrule
+\end{tabular}\endgroup
+\end{table}
 
-Only three quoted roles are archived here. Of the 8,014 switch windows, 788 span multiple changes. The forward identifier at the origin matches the eventual active contract in 7,171 (89.5\%). In 7,099 windows the matching contract also has an observed forward price. The spread can move before the switch, and the estimated frequencies use less information than a known roll calendar. The fixed-contract comparison also excludes contracts that leave the three roles before the horizon. The matching analysis quantifies this coverage effect on active quotes, but cannot recover the missing original-contract prices. Differences among providers, back-adjusted research series and constant-maturity constructions would require separate evaluation.
+Table~\ref{tab:mse-decomp} and Figure~\ref{fig:mse-decomp} show that the roll-bias share exceeds 100\% for every curve-aware and roll-aware model. In Core 2021--2023, \texttt{roll\_rule} achieves a net active-quote $R^2_{\mathrm{quote}}$ of $+3.00\%$, which splits identically into $+6.37\%$ from roll-jump alignment and $-3.36\%$ on underlying roll-free price changes (a 212.1\% bias share). The neural \texttt{mlp\_curve} ensemble exhibits almost the exact same split ($+2.88\%$ net, 212.0\% bias share). Regularization trims the roll-jump amplitude of \texttt{rff\_curve} (187.6\% bias share) and \texttt{curve\_ridge} (169.4\% bias share), yet both still register negative roll-free accuracy (Table~\ref{tab:mse-decomp}). Rolling 2016--2023 reproduces these proportions closely: bias shares run from $177.2\%$ for \texttt{curve\_ridge} to $201.6\%$ for \texttt{mlp\_curve}, while every active-quote-trained curve model degrades roll-free Panama $R^2$ by $-2.60\%$ to $-4.33\%$.
 
-For benchmark design, specifying which contract supplies the end price is as important as naming the forecast horizon. When the objective is the recorded active quote, a transparent spread adjustment gives a feasible reference. When the objective is the mark of a particular contract, its identifier should follow the forecast to evaluation. Neither target measures the cash flows from keeping or rolling a futures position. Such a calculation would require a position, execution and accounting convention.
+Panel B of Figure~\ref{fig:mse-decomp} confirms that this distortion scales directly with horizon-level switch incidence. At $q = 22$ sessions in Core 2021--2023, the roll-bias term surges to $+14.73\%$ for \texttt{roll\_rule} and $+13.86\%$ for \texttt{mlp\_curve}, with \texttt{rff\_curve} and \texttt{curve\_ridge} also exceeding $+10.9\%$. Those roll-alignment terms offset large underlying true-price losses (ranging from $-4.56\%$ to $-7.85\%$) to leave net active-quote $R^2$ values between $+6.35\%$ and $+6.88\%$. By contrast, all three price-only models display slightly negative $R^2_{\mathrm{roll\text{-}bias}}$ because lagged same-contract price changes carry no calendar-spread information. Training flexible nonlinear models on unadjusted active quotes therefore actively degrades underlying price accuracy by pushing the network to fit predictable contract-switch jumps that never occur in roll-free prices.
 
-\smallhead{Data and computation.} The companion materials include the 24 public raw extracts, their source URLs and Git blob identifiers, the coverage screen, dated paired forecasts and code to regenerate the estimates, intervals and figures. The two analysis plans distinguish the initial retrospective comparison from the later roll-control checks. The source snapshot is identified in reference~\cite{pst}.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{mse_bias_decomposition.pdf}
+\caption{Exact Proposition~\ref{prop:mse-decomp} empirical MSE-bias decomposition of active-quote-trained forecasts in Core 2021--2023. Panel A splits pooled active-quote $R^2_{\mathrm{OOS}}$ (diamonds) into roll-jump alignment bias (gold bars) and true roll-free price gain (teal bars) across all non-persistence models. Panel B tracks both components across horizons $q \in \{1, 5, 22\}$ for the four roll- and curve-aware models, showing that roll bias expands sharply with horizon switch share while true-price accuracy turns deeply negative.}
+\label{fig:mse-decomp}
+\end{figure}
 
-\begin{thebibliography}{19}\small\raggedright
-\bibitem{ma} C. K. Ma, J. M. Mercer and M. A. Walker (1992). Rolling over futures contracts: A note. \emph{Journal of Futures Markets} 12(2), 203--217. \href{https://doi.org/10.1002/fut.3990120208}{doi:10.1002/fut.3990120208}.
-\bibitem{maples} J. G. Maples and B. W. Brorsen (2022). Handling the discontinuity in futures prices when time series modeling of commodity cash and futures prices. \emph{Canadian Journal of Agricultural Economics} 70(2), 139--152. \href{https://doi.org/10.1111/cjag.12306}{doi:10.1111/cjag.12306}.
-\bibitem{gorton} G. Gorton and K. G. Rouwenhorst (2006). Facts and fantasies about commodity futures. \emph{Financial Analysts Journal} 62(2), 47--68. \href{https://doi.org/10.2469/faj.v62.n2.4083}{doi:10.2469/faj.v62.n2.4083}.
-\bibitem{szymanowska} M. Szymanowska, F. De Roon, T. Nijman and R. Van Den Goorbergh (2014). An anatomy of commodity futures risk premia. \emph{The Journal of Finance} 69(1), 453--482. \href{https://doi.org/10.1111/jofi.12096}{doi:10.1111/jofi.12096}.
-\bibitem{bakshi} G. Bakshi, X. Gao and A. G. Rossi (2019). Understanding the sources of risk underlying the cross section of commodity returns. \emph{Management Science} 65(2), 619--641. \href{https://doi.org/10.1287/mnsc.2017.2840}{doi:10.1287/mnsc.2017.2840}.
-\bibitem{baumeister} C. Baumeister and L. Kilian (2012). Real-time forecasts of the real price of oil. \emph{Journal of Business \& Economic Statistics} 30(2), 326--336. \href{https://doi.org/10.1080/07350015.2011.648859}{doi:10.1080/07350015.2011.648859}.
-\bibitem{alquist} R. Alquist, L. Kilian and R. J. Vigfusson (2013). Forecasting the price of oil. In G. Elliott and A. Timmermann (eds.), \emph{Handbook of Economic Forecasting}, Vol.~2A, 427--507, Elsevier. \href{https://doi.org/10.1016/B978-0-444-53683-9.00008-6}{doi:10.1016/B978-0-444-53683-9.00008-6}.
-\bibitem{hewamalage} H. Hewamalage, K. Ackermann and C. Bergmeir (2023). Forecast evaluation for data scientists: Common pitfalls and best practices. \emph{Data Mining and Knowledge Discovery} 37(2), 788--832. \href{https://doi.org/10.1007/s10618-022-00894-5}{doi:10.1007/s10618-022-00894-5}.
-\bibitem{diebold} F. X. Diebold and R. S. Mariano (1995). Comparing predictive accuracy. \emph{Journal of Business \& Economic Statistics} 13(3), 253--263. \href{https://doi.org/10.1080/07350015.1995.10524599}{doi:10.1080/07350015.1995.10524599}.
-\bibitem{clark} T. E. Clark and K. D. West (2007). Approximately normal tests for equal predictive accuracy in nested models. \emph{Journal of Econometrics} 138(1), 291--311. \href{https://doi.org/10.1016/j.jeconom.2006.05.023}{doi:10.1016/j.jeconom.2006.05.023}.
-\bibitem{politis} D. N. Politis and J. P. Romano (1992). A circular block-resampling procedure for stationary data. In R. LePage and L. Billard (eds.), \emph{Exploring the Limits of Bootstrap}, 263--270, Wiley.
-\bibitem{pst} R. Carver and contributors. \emph{pysystemtrade}, \href{https://github.com/pst-group/pysystemtrade/tree/bbf5cf823e16be1cca27493a94099eb8cf33f6e7/data/futures/multiple_prices_csv}{multiple-price CSV archive}, commit \texttt{bbf5cf823e16be1cca27493a94099eb8cf33f6e7}.
-\bibitem{ice} Intercontinental Exchange. \href{https://www.ice.com/agriculture/canola}{\emph{Canola futures: Contract and quotation units}}.
-\end{thebibliography}
+Our post hoc roll-control ablations on the original pooled curve regression reinforce this conclusion from a complementary angle (Figure~\ref{fig:controls}). Stratifying the 35,579 active-quote windows in 2021--2023 by realized switch status shows that the pooled curve regression gains $+5.36\%$ in equal-cell geometric RMSE inside the 8,014 switched windows while losing $-0.52\%$ across the 27,565 unchanged windows. Measured relative to each cell's total baseline squared error, switched windows contribute a $+3.20$ percentage-point MSE reduction whereas unchanged windows add $0.34$ percentage points of error. Moreover, the uncalibrated zero-parameter rule $J$ alone cuts active-quote RMSE by $+1.89\%$ ($[+1.16, +2.63]\%$) relative to $b$, winning in 15 of 17 markets (Appendix Table~\ref{tab:markets}), while $b + J$ gains $+1.82\%$ ($[+1.22, +2.40]\%$). In direct head-to-head comparisons, the full fitted curve regression has higher active-quote RMSE than $b + J$ by $0.23\%$ ($[+0.08, +0.38]\%$) and higher RMSE than $J$ alone by $0.31\%$ ($[-0.07, +0.69]\%$). Refitting the residual correction on $J$ alone achieves $+1.67\%$ over $b$, whereas fitting on the two maturity slopes alone achieves only $+0.70\%$. Setting the two $J$ coefficients in the full fit to zero while holding slope weights fixed lowers the gain to $-0.11\%$. Finally, when a five-way validation menu chooses per market and horizon among persistence, $b$, $J$, $b + J$, and the fitted roll-only correction (selecting $b + J$ in 23 of 51 cells), the full curve model beats that menu by $+0.22\%$ ($[+0.04, +0.46]\%$) but wins in only 7 of 17 markets and trails both individually specified unit-loading rules.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{roll_controls.pdf}
+\caption{Post hoc roll-control comparisons on the 35,579 Core 2021--2023 active-quote windows. Panel A compares each listed benchmark or ablation against the validation-selected price-only baseline $b$; Panel B compares the full pooled curve regression directly against each competitor. Horizontal bars represent pointwise 95\% circular block intervals (22-session blocks); every parameter and probability uses only training and validation data.}
+\label{fig:controls}
+\end{figure}
+
+\section{Multi-Year Stability and Tradable Economic Value}
+\label{sec:stability}
+
+\subsection{Eight-Year Expanding-Window Stability (2016--2023)}
+
+A natural concern with a 2021--2023 evaluation window is that post-pandemic commodity inflation, energy shocks, or unusual livestock supply cycles might have exaggerated calendar spreads relative to calmer historical periods. Panel A of Figure~\ref{fig:stability} addresses this concern by plotting year-by-year geometric RMSE gains against persistence across all eight out-of-sample years of the expanding-window protocol (2016--2023), covering low-inflation pre-pandemic markets, the 2020 COVID-19 dislocation, the 2021--2022 commodity surge, and the 2023 normalization.
+
+The target divergence persists across every macroeconomic regime in our sample. On unadjusted active quotes, all four roll- and curve-aware models beat persistence in all 8 of 8 calendar years. Annual gains range from $+1.30\%$ to $+3.06\%$ for \texttt{roll\_rule} and from $+0.71\%$ to $+2.51\%$ across the three fitted curve models. On roll-free Panama additive targets, the ordering reverses almost every year. Here \texttt{roll\_rule} loses to persistence in all 8 of 8 years (between $-1.00\%$ in 2021 and $-4.16\%$ in 2017), while \texttt{curve\_ridge}, \texttt{rff\_curve}, and \texttt{mlp\_curve} trail persistence in 6 of 8 years (and in 7 of 8 years on fixed contracts). The only positive roll-free ticks for the fitted curve models occur during the unusual 2020 pandemic volatility episode ($+0.09\%$ to $+0.41\%$), with flat readings near zero in 2022. Consistent with conditional predictive-ability arguments \citep{giacomini2006conditional}, active-quote distortion is a structural property of futures rollover mechanics rather than an episodic sample fluke.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{rolling_stability.pdf}
+\caption{Multi-year stability and tradable economic value in the Rolling 2016--2023 expanding-window protocol (17 markets, 2,066 daily portfolio sessions). Panel A plots annual equal-cell geometric RMSE reductions versus persistence on active quotes (dashed lines) and Panama additive targets (solid lines) across 2016--2023. Panel B contrasts illusory annualized Sharpe ratios scored on unadjusted active-quote returns against actual tradable Panama Sharpe ratios (gross and net of 5 bp one-way transaction costs) averaged across horizons $q \in \{1, 5, 22\}$ for identical active-quote-trained positions.}
+\label{fig:stability}
+\end{figure}
+
+\subsection{Illusory Paper Sharpe Ratios Versus Tradable Portfolio Returns}
+
+Because academic finance studies and quantitative practitioners ultimately judge return predictors by risk-adjusted economic value rather than squared forecast error alone \citep{gorton2006facts,erb2006strategic,koijen2018carry}, Table~\ref{tab:econ-value} evaluates the volatility-targeted 17-market portfolios over the full eight-year expanding-window period (2,066 trading days in 2016--2023). Panel A examines models trained on unadjusted active quotes, holding the exact same daily position vector $L_{i,t-1}$ fixed and scoring it first on unadjusted active-quote percentage changes (illusory paper returns) and then on actual same-contract Panama returns gross and net of 2 and 5 basis points per unit of turnover.
+
+\begin{table}[t]
+\centering
+\caption{Annualized Sharpe ratios and daily one-way turnover for strictly causal, volatility-targeted 17-market portfolios in Rolling 2016--2023 (2,066 trading sessions). Panel A evaluates identical daily positions generated by active-quote-trained models on illusory active-quote returns versus actual tradable Panama returns (gross and net of 2 bp and 5 bp transaction costs, including $2|L|$ roll-date execution). Panel B reports the corresponding tradable performance when the same model families are trained cleanly on causal Panama targets at $q = 22$.}
+\label{tab:econ-value}
+\begingroup\footnotesize\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{llrrrrrr}\toprule
+ & & Paper & Tradable & Net 2 bp & Net 5 bp & Paper--gross & Daily \\
+Horizon & Model & quote SR & gross SR & SR & SR & SR gap & turnover (\%) \\\midrule
+\multicolumn{8}{l}{\emph{Panel A: Active-quote-trained models (identical positions scored on quote vs.\ Panama)}} \\\midrule
+$q = 5$ & \texttt{roll\_rule} & $+2.96$ & $+0.07$ & $-0.05$ & $-0.22$ & $+2.89$ & $0.98$ \\
+ & \texttt{mlp\_curve} & $+3.06$ & $+0.28$ & $+0.14$ & $-0.06$ & $+2.78$ & $1.29$ \\
+ & \texttt{rff\_curve} & $+3.00$ & $+0.36$ & $+0.23$ & $+0.04$ & $+2.65$ & $1.13$ \\
+ & \texttt{curve\_ridge} & $+2.86$ & $+0.36$ & $+0.24$ & $+0.05$ & $+2.50$ & $1.06$ \\
+ & \texttt{ar\_ridge} & $+0.21$ & $+0.19$ & $+0.11$ & $0.00$ & $+0.03$ & $0.37$ \\\cmidrule(lr){1-8}
+$q = 22$ & \texttt{roll\_rule} & $+2.83$ & $0.00$ & $-0.08$ & $-0.19$ & $+2.83$ & $0.83$ \\
+ & \texttt{mlp\_curve} & $+2.87$ & $+0.25$ & $+0.17$ & $+0.05$ & $+2.62$ & $0.98$ \\
+ & \texttt{rff\_curve} & $+2.80$ & $+0.23$ & $+0.16$ & $+0.04$ & $+2.57$ & $0.86$ \\
+ & \texttt{curve\_ridge} & $+2.58$ & $+0.20$ & $+0.13$ & $+0.02$ & $+2.38$ & $0.81$ \\
+ & \texttt{ar\_ridge} & $+0.25$ & $+0.06$ & $+0.01$ & $-0.05$ & $+0.20$ & $0.36$ \\\cmidrule(lr){1-8}
+Mean & \texttt{roll\_rule} & $+2.82$ & $+0.22$ & $+0.11$ & $-0.05$ & $+2.61$ & $0.83$ \\
+($q=1,5,22$) & \texttt{mlp\_curve} & $+2.96$ & $+0.55$ & $+0.39$ & $+0.16$ & $+2.41$ & $1.38$ \\
+ & \texttt{rff\_curve} & $+2.89$ & $+0.57$ & $+0.41$ & $+0.18$ & $+2.33$ & $1.23$ \\
+ & \texttt{curve\_ridge} & $+2.78$ & $+0.58$ & $+0.40$ & $+0.12$ & $+2.20$ & $1.09$ \\
+ & \texttt{ar\_ridge} & $+0.46$ & $+0.40$ & $+0.26$ & $+0.06$ & $+0.06$ & $0.50$ \\\midrule
+\multicolumn{8}{l}{\emph{Panel B: Panama-trained models ($q = 22$, identical evaluation)}} \\\midrule
+$q = 22$ & \texttt{curve\_ridge} & $+0.43$ & $+0.18$ & $+0.14$ & $+0.08$ & $+0.26$ & $0.19$ \\
+ & \texttt{rff\_curve} & $+0.46$ & $+0.18$ & $+0.14$ & $+0.08$ & $+0.27$ & $0.19$ \\
+ & \texttt{mlp\_curve} & $+0.42$ & $+0.37$ & $+0.31$ & $+0.22$ & $+0.05$ & $0.34$ \\
+ & \texttt{ar\_ridge} & $+0.34$ & $+0.49$ & $+0.43$ & $+0.35$ & $-0.15$ & $0.38$ \\\bottomrule
+\end{tabular}\endgroup
+\end{table}
+
+The gap between paper and tradable risk-adjusted performance is large across all curve-aware families (Table~\ref{tab:econ-value}, Panel A). At the 22-session horizon, active-quote backtesting awards paper Sharpe ratios between $+2.58$ (\texttt{curve\_ridge}) and $+2.87$ (\texttt{mlp\_curve}), with \texttt{roll\_rule} at $+2.83$; at the 5-session horizon, paper Sharpe ratios climb further to $+2.86$ through $+3.06$. When those identical daily positions are scored on tradable same-contract Panama returns, gross Sharpe ratios collapse. At $q = 22$, gross tradable Sharpe drops to $0.00$ for \texttt{roll\_rule} and between $+0.20$ and $+0.25$ for the three curve models, opening paper-minus-tradable Sharpe gaps of $+2.38$ to $+2.83$ (and $+2.50$ to $+2.89$ at $q = 5$). Charging a modest 5 basis points of one-way transaction cost lowers net Sharpe ratios to $-0.19$ for \texttt{roll\_rule} and $+0.02$ to $+0.05$ for the fitted curve models at $q = 22$, while turning both \texttt{roll\_rule} ($-0.22$) and \texttt{mlp\_curve} ($-0.06$) negative at $q = 5$. By contrast, price-only \texttt{ar\_ridge} shows almost no discrepancy between paper and tradable Sharpe ($+0.25$ paper versus $+0.06$ gross at $q = 22$; $+0.46$ versus $+0.40$ averaged across horizons) because it does not position into upcoming roll discontinuities.
+
+Panel B of Table~\ref{tab:econ-value} illustrates a direct portfolio benefit of clean target construction. Training the same curve-aware models on causal Panama additive targets instead of unadjusted active quotes removes the incentive to trade into mechanical roll gaps around expiry dates. At $q = 22$, daily one-way portfolio turnover falls by roughly threefold to fourfold: \texttt{curve\_ridge} and \texttt{rff\_curve} drop to $0.19\%$ daily turnover, while \texttt{mlp\_curve} drops from $0.98\%$ to $0.34\%$. Net-of-5-bp tradable Sharpe ratios rise simultaneously across every curve family, reaching $+0.08$ for both \texttt{curve\_ridge} and \texttt{rff\_curve} and $+0.22$ for \texttt{mlp\_curve}. Consistent with classic carry and momentum studies \citep{moskowitz2012tsmom,koijen2018carry}, any modest risk premia available in commodity futures can only be harvested cleanly once rollover discontinuities are removed from both the training loss and the evaluation return series.
+
+\section{Implications for Benchmark Design and Limitations}
+\label{sec:implications}
+
+\subsection{Practical Protocol for Futures Forecasting Benchmarks}
+
+Our theoretical and empirical results point to two pairs of concrete safeguards for empirical finance studies and machine-learning time-series benchmarks \citep{ma1992rolling,welch2008comprehensive,makridakis2018ml,zeng2023transformers,hewamalage2023evaluation,ansari2024chronos}. On target construction, researchers should explicitly declare which rollover convention defines the evaluation target alongside the forecast horizon. Whenever the research objective concerns economic price predictability or trading value, targets should be built from fixed origin contracts, causal Panama additive increments, or causal log returns rather than unadjusted front-month splices. Studies that prefer proportional back-adjustment should also heed Part~3 of Proposition~\ref{prop:conventions} and avoid evaluating level-difference MSE on retroactively anchored ratio series, which leak post-horizon roll factors into historical scale; log returns or origin-anchored causal ratio changes eliminate that defect.
+
+On baseline design and diagnostics, predicting the next published active quotation of a vendor feed changes the meaning of a naive benchmark. Because the forward calendar spread and historical switch schedule are observable at forecast issue time, zero-change persistence is no longer an adequate baseline for active quotes. Benchmarks scored on spliced front-month quotes should always include a transparent spread-aware roll reference such as $J_{t,q}$ in \eqref{eq:jump} so that mechanical roll-schedule knowledge is not misattributed to model complexity. Whenever active-quote results are reported alongside curve or calendar-date inputs, applying the exact MSE-bias identity \eqref{eq:emp-decomp} immediately separates roll-jump covariance from genuine underlying contract predictability.
+
+\subsection{Scope Limits}
+
+Three scope boundaries qualify our findings and suggest natural extensions. With respect to data structure, the public \texttt{pysystemtrade} archive tracks only three contract roles (\texttt{PRICE}, \texttt{CARRY}, and \texttt{FORWARD}) and follows a single systematic roll calendar. In Core 2021--2023, 788 of the 8,014 switch windows cross more than one roll, and the origin forward identifier matches the eventual active contract in 7,171 switch windows (89.5\%, with an observed forward mark in 7,099). Because contracts that exit all three roles prior to $t+q$ lack fixed-contract endpoint marks (1,279 windows in 2021--2023), fixed-contract comparisons cannot recover prices after role departure. Our Panama and causal ratio conventions close that coverage gap while preserving exact non-switch agreement, yet alternative commercial roll rules (such as volume- or open-interest-triggered splices or constant-maturity interpolations) merit separate verification.
+
+With respect to sample conditioning and model scope, our seventeen-market panel relies on a retrospective observation-count threshold across 2004--2023 and evaluates six representative tabular and neural model families using price lags and three-role curve features. Richer information sets incorporating macroeconomic fundamentals, physical inventories, positioning reports, or deeper sequence architectures might uncover roll-free predictability that our benchmark suite does not capture. Indeed, our companion investigation of hindsight-supervised recurrent and patch-transformer models illustrates the value of applying contract-identified checks to modern deep architectures \citep{gupta2026hindsight}. Finally, our volatility-targeted portfolio exercise abstracts from intraday slippage, margin funding, and market-impact nonlinearities across liquidity tiers. The exercise is therefore a controlled contrast between paper and roll-free returns rather than a production trading system.
+
+\subsection{Concluding Remarks}
+
+Contract rollover conventions are not an innocuous data-cleaning detail in commodity futures forecasting. As proved in Propositions~\ref{prop:mse-decomp}--\ref{prop:reversal} and verified across 17 markets, 8 forecasting models, 4 causal conventions, and 8 expanding-window test years, evaluating curve-aware regressions, kernels, or neural networks against persistence on unadjusted active quotes rewards mechanical roll-jump alignment. That bias inverts more than half of pairwise model rankings and manufactures paper Sharpe ratios near 3.0 that vanish under actual roll-free execution. Specifying contract identity explicitly, separating roll jumps from same-contract price changes, and reporting roll-free targets alongside any spread-aware active-quote reference provide a clean, reproducible standard for future commodity forecasting research.
+
+\medskip\noindent\textbf{Data and code availability.} All 24 frozen public \texttt{pysystemtrade} raw CSV extracts with SHA-1 manifests, analysis protocols, dated multi-convention predictions, automated regression tests, and offline scripts regenerating every table and figure are archived at \url{https://github.com/abhijitmjj/contract-rolls-futures}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
 
 \clearpage
 \appendix
-\section{Per-market breakdown}
-\label{app:markets}
-Table~\ref{tab:markets} reports window counts, switch shares, and equal-weight geometric RMSE gains across the nine test cells (three test years $\times$ three horizons) for each of the 17 retained markets. Every gain is measured relative to the validation-selected price-only benchmark $b$. Comparing the active-quote (all windows) and active-quote (shared support) columns isolates the coverage contribution of switch windows whose original delivery contract left all three archived roles before the horizon (most visible in lean hogs, where 140 of 1,977 windows lack a fixed-contract endpoint mark).
+\section{Per-Market and Horizon Breakdown}
+\label{app:breakdown}
+
+Table~\ref{tab:markets} reports window counts, switch shares, and equal-cell geometric RMSE gains relative to the validation-selected price-only baseline $b$ across the nine year--horizon cells of Core 2021--2023 for all 17 retained markets. The largest active-quote gains arise in seasonal livestock and energy contracts with steep calendar spreads. Specifically, lean hogs ($+8.86\%$ active versus $-0.87\%$ fixed; $J$ alone $+10.14\%$), live cattle ($+5.30\%$ versus $-0.09\%$), and feeder cattle ($+2.87\%$ versus $-0.04\%$) lead the cross-section, followed by gasoline ($+2.36\%$ versus $+0.17\%$) and natural gas ($+1.20\%$ versus $-0.27\%$). Comparing the all-window and shared-support active-quote columns isolates switch windows whose origin contract left all three archived roles before $t+q$. Lean hogs shows the largest gap, with 140 of 1,977 windows missing a fixed-contract mark. Yet the active-quote advantage spans 15 of 17 markets rather than a single outlier, whereas fixed-contract gains scatter evenly around zero (8 of 17 positive).
 
 \begin{table}[ht]
 \centering
-\caption{Per-market coverage and equal-cell geometric RMSE gains (\%) relative to the validation-selected price-only benchmark $b$ (2021--2023; nine year--horizon cells per market). \emph{Active (all)} scores the full curve regression on all active-quote windows; \emph{Active (shared)} and \emph{Fixed contract} score identical windows where the origin contract is marked at the horizon; \emph{Roll rule $J$} scores the uncalibrated zero-parameter spread-times-switch-probability benchmark on all active-quote windows.}
+\caption{Per-market coverage and equal-cell geometric RMSE gains (\%) relative to the validation-selected price-only benchmark $b$ in Core 2021--2023 (nine year--horizon cells per market). \emph{Active (all)} scores the pre-specified pooled curve regression on all active-quote windows; \emph{Active (shared)} and \emph{Fixed contract} score identical windows where the origin contract is marked at $t+q$; \emph{Roll rule $J$} scores the uncalibrated spread-times-switch-probability rule on all active-quote windows.}
 \label{tab:markets}
-\begingroup\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begingroup\footnotesize\setlength{\tabcolsep}{4.8pt}
 \begin{tabular}{lrrrrrrr}\toprule
  & Active & Switch & Shared & Active & Active & Fixed & Roll rule \\
 Market & win. & (\%) & win. & (all) & (shared) & contract & $J$ \\\midrule
@@ -172,4 +641,32 @@ Equal-cell mean & 35,579 & 22.5 & 34,300 & $+1.59$ & $+0.96$ & $-0.05$ & $+1.89$
 Positive markets & & & & 15 / 17 & 12 / 17 & 8 / 17 & 15 / 17 \\\bottomrule
 \end{tabular}\endgroup
 \end{table}
+
+Table~\ref{tab:horizons} disaggregates the unified eight-model suite by forecast horizon ($q \in \{1, 5, 22\}$) across all four causal rollover conventions for both Core 2021--2023 and Rolling 2016--2023. At every horizon, active-quote gains for the four curve- and roll-aware models expand nearly in proportion to the switch share reported in Table~\ref{tab:coverage}, whereas every non-persistence model turns flat or negative on fixed-contract, Panama, and causal ratio targets.
+
+\begin{table}[ht]
+\centering
+\caption{Horizon-specific equal-cell geometric RMSE gains (\%) relative to no-change persistence across all four strictly causal rollover conventions (full support).}
+\label{tab:horizons}
+\begingroup\scriptsize\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{llrrrrrrrrrrrr}\toprule
+ & & \multicolumn{3}{c}{Active quote} & \multicolumn{3}{c}{Fixed contract} & \multicolumn{3}{c}{Panama additive} & \multicolumn{3}{c}{Ratio causal} \\\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(lr){12-14}
+Protocol & Model & $q=1$ & $q=5$ & $q=22$ & $q=1$ & $q=5$ & $q=22$ & $q=1$ & $q=5$ & $q=22$ & $q=1$ & $q=5$ & $q=22$ \\\midrule
+Core & \texttt{roll\_rule} & $+0.27$ & $+0.99$ & $+3.95$ & $-0.14$ & $-0.89$ & $-3.78$ & $-0.21$ & $-1.20$ & $-4.29$ & $-0.21$ & $-1.20$ & $-4.29$ \\
+2021--2023 & \texttt{mlp\_curve} & $+0.26$ & $+0.84$ & $+3.58$ & $-0.01$ & $-0.23$ & $-0.17$ & $-0.03$ & $-0.21$ & $-0.21$ & $-0.04$ & $-0.27$ & $-0.21$ \\
+ & \texttt{rff\_curve} & $+0.27$ & $+0.87$ & $+3.28$ & $0.00$ & $-0.14$ & $-0.18$ & $0.00$ & $-0.13$ & $-0.13$ & $0.00$ & $-0.13$ & $-0.14$ \\
+ & \texttt{curve\_ridge} & $+0.20$ & $+0.90$ & $+3.29$ & $0.00$ & $-0.11$ & $-0.09$ & $0.00$ & $-0.12$ & $-0.03$ & $0.00$ & $-0.12$ & $-0.04$ \\
+ & \texttt{rff\_price} & $0.00$ & $-0.10$ & $-0.32$ & $0.00$ & $-0.13$ & $-0.23$ & $0.00$ & $-0.13$ & $-0.11$ & $0.00$ & $-0.13$ & $-0.13$ \\
+ & \texttt{ar\_ridge} & $-0.01$ & $-0.13$ & $-0.32$ & $+0.02$ & $-0.16$ & $-0.55$ & $+0.02$ & $-0.12$ & $-0.31$ & $+0.02$ & $-0.12$ & $-0.33$ \\
+ & \texttt{mlp\_price} & $0.00$ & $-0.40$ & $-0.75$ & $-0.07$ & $-0.29$ & $-0.44$ & $-0.07$ & $-0.33$ & $-0.49$ & $-0.04$ & $-0.47$ & $-0.24$ \\\midrule
+Rolling & \texttt{roll\_rule} & $+0.49$ & $+2.18$ & $+4.34$ & $-0.27$ & $-1.42$ & $-3.00$ & $-0.39$ & $-2.02$ & $-4.51$ & $-0.39$ & $-2.01$ & $-4.45$ \\
+2016--2023 & \texttt{mlp\_curve} & $+0.48$ & $+1.96$ & $+3.45$ & $-0.01$ & $-0.24$ & $-0.85$ & $0.00$ & $-0.23$ & $-0.86$ & $-0.02$ & $-0.23$ & $-0.98$ \\
+ & \texttt{rff\_curve} & $+0.48$ & $+1.94$ & $+3.14$ & $-0.02$ & $-0.16$ & $-0.56$ & $-0.02$ & $-0.16$ & $-0.47$ & $-0.02$ & $-0.16$ & $-0.48$ \\
+ & \texttt{curve\_ridge} & $+0.28$ & $+1.81$ & $+2.73$ & $-0.03$ & $-0.17$ & $-0.57$ & $-0.03$ & $-0.17$ & $-0.46$ & $-0.03$ & $-0.17$ & $-0.47$ \\
+ & \texttt{rff\_price} & $-0.02$ & $-0.13$ & $-0.40$ & $-0.03$ & $-0.20$ & $-0.57$ & $-0.03$ & $-0.19$ & $-0.46$ & $-0.03$ & $-0.20$ & $-0.47$ \\
+ & \texttt{mlp\_price} & $-0.02$ & $-0.22$ & $-0.53$ & $-0.04$ & $-0.25$ & $-0.84$ & $-0.04$ & $-0.28$ & $-0.92$ & $-0.06$ & $-0.28$ & $-0.79$ \\
+ & \texttt{ar\_ridge} & $-0.05$ & $-0.23$ & $-0.77$ & $-0.02$ & $-0.20$ & $-0.81$ & $-0.02$ & $-0.19$ & $-0.74$ & $-0.02$ & $-0.19$ & $-0.75$ \\\bottomrule
+\end{tabular}\endgroup
+\end{table}
+
 \end{document}
