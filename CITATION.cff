@@ -39,3 +39,15 @@ preferred-citation:
     - type: url
       value: "https://arxiv.org/abs/2612.04031"
       description: "arXiv landing page (cs.CE; cross-listed in econ.EM, q-fin.ST, stat.AP)"
+references:
+  - type: article
+    title: "When Does Hindsight Supervision Help Commodity Futures Forecasting? Evidence from Matched Neural Controls, Latent Factor Audits, and Signal-to-Noise Transitions"
+    authors:
+      - family-names: Gupta
+        given-names: Abhijit
+        orcid: "https://orcid.org/0000-0002-6292-3789"
+    journal: "arXiv preprint arXiv:2612.14486"
+    year: 2026
+    month: 12
+    doi: "10.48550/arXiv.2612.14486"
+    url: "https://arxiv.org/abs/2612.14486"

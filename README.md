@@ -3,10 +3,13 @@
 [![arXiv](https://img.shields.io/badge/arXiv-2612.04031-b31b1b.svg)](https://arxiv.org/abs/2612.04031)
 [![DOI](https://img.shields.io/badge/DOI-10.48550%2FarXiv.2612.04031-blue.svg)](https://doi.org/10.48550/arXiv.2612.04031)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Companion Paper](https://img.shields.io/badge/Companion%20arXiv-2612.14486-b31b1b.svg)](https://arxiv.org/abs/2612.14486)
 
 Public-data replication repository for **Abhijit Gupta**, *Contract Rolls Change the Persistence Benchmark for Commodity Futures Forecasts: Target Conventions, Model Rankings, and Economic Value* ([`arXiv:2612.04031`](https://arxiv.org/abs/2612.04031), DOI: [`10.48550/arXiv.2612.04031`](https://doi.org/10.48550/arXiv.2612.04031), `cs.CE`; cross-listed in `econ.EM`, `q-fin.ST`, `stat.AP`).
 
 The compiled manuscript is at **[`paper/main.pdf`](paper/main.pdf)** (25 pages, 6 vector PDF figures, 8 tables, 34 peer-reviewed and primary references; LaTeX source in [`paper/main.tex`](paper/main.tex) and [`paper/references.bib`](paper/references.bib)). The self-contained arXiv v2 source upload archive is bundled at [`paper/arxiv_submission.tar.gz`](paper/arxiv_submission.tar.gz).
+
+> **Companion paper & repository:** The separate 15-market hindsight-supervision neural forecasting study (*When Does Hindsight Supervision Help Commodity Futures Forecasting?*) is posted at **[`arXiv:2612.14486`](https://arxiv.org/abs/2612.14486)** (DOI: [`10.48550/arXiv.2612.14486`](https://doi.org/10.48550/arXiv.2612.14486)) with its self-contained code and data at [`abhijitmjj/SLFF`](https://github.com/abhijitmjj/SLFF).
 
 ---
 
